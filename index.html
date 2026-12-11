@@ -105,6 +105,7 @@ input[type=range]{width:100%;max-width:420px;accent-color:var(--hot)}
 @media(prefers-reduced-motion:reduce){.b:hover,.b:active{transform:none}}
 .comps{display:flex;gap:4px}.comps img{width:32px;height:42px;object-fit:cover;border:2px solid var(--line);border-radius:6px}
 @media(max-width:760px){.hud .bars{order:3;flex:1 1 100%}.hud .comps{margin-left:auto}.hud .comps img{width:26px;height:34px}.hud .chap{order:4}}
+.lead{font-size:1.25em;font-weight:800;line-height:1.3;margin:.2em 0 .6em}.sell{padding-left:1.1em;margin:.6em 0}.sell li{margin:.35em 0}
 </style>
 </head>
 <body>
@@ -402,9 +403,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
 /* ================= СТАРТ ================= */
 function title(){hud(false);const seen=endsSeen();const sv=loadSave();
  view(`<div class="title"><div>${scene('img/bg/title.webp','')}</div><div><h1>Путь героя</h1>
- <p>Метафорическая игра про путь к своей цели. Ты выберешь героя, ценности и цель, пройдёшь 12 глав, встретишь Стражей-страхов, спутников и собственную Тень.</p>
- <p class="mut">Одна партия — 35–40 минут, игра сохраняется в начале каждой главы. Техники в игре настоящие: из КПТ, ACT и коучинга.</p>
- <div class="btns">${sv?B('cont','Продолжить путь',`${esc(ARCH.find(a=>a.k===sv.arch).n[sv.g==='f'?1:0])}, глава ${sv.ch} из ${LAST}`):''}${B('start',sv?'Новый путь':'Отправиться в путь','',sv?'alt':'')}</div>
+ <p class="lead">Чего ты на самом деле хочешь — и что мешает туда дойти?</p>
+ <p>За 40 минут ты пройдёшь путь героя: найдёшь свои ценности, выберешь цель и встретишься со страхами, которые обычно решают за тебя. Здесь их можно победить — и забрать приём с собой в жизнь.</p>
+ <ul class="sell"><li><b>12 архетипов.</b> Узнай, какой герой ведёт тебя по жизни и какая у него Тень.</li><li><b>Стражи-страхи.</b> Провал, отвержение, самозванец, внутренний критик — и настоящие техники против них из КПТ, ACT и коучинга.</li><li><b>8 финалов и разбор.</b> В конце игра покажет, где ты шёл к своей цели, а где — к чужой.</li></ul>
+ <p class="mut">Игру придумал практикующий КПТ-психолог Андрей Петрушин. Бесплатно, без регистрации, работает на телефоне, прогресс сохраняется.</p>
+ <div class="btns">${sv?B('cont','Продолжить путь',`${esc(ARCH.find(a=>a.k===sv.arch).n[sv.g==='f'?1:0])}, глава ${sv.ch} из ${LAST}`):''}${B('start',sv?'Новый путь':'Начать свой путь — бесплатно','',sv?'alt':'')}</div>
  ${seen.length?`<p class="mt mut">Открытые финалы: ${seen.length} из 8</p><div class="ends">${seen.map(k=>`<span class="tag">${esc(ENDS[k].n)}</span>`).join('')}</div>`:''}</div></div>`);}
 H.cont=()=>{S=loadSave();if(!S)return title();metaStep();};
 H.start=()=>{goal('start');S=newState();pickArch();};
