@@ -133,6 +133,38 @@ section{padding:72px 0}
 @media(hover:hover){.ac:hover .s{opacity:1}.ac:hover .nm .ltn{display:none}.ac:hover .nm .shn{display:block}}
 .hint{font-size:14px;margin-top:14px}
 
+
+/* выбор героя: вкладки, карточка героя, тест */
+.tabs{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.tabs button{font:800 16px Rubik;color:#f4efe2;background:var(--night2);border:3px solid #000;border-radius:12px;padding:12px 20px;cursor:pointer;box-shadow:3px 3px 0 #000}
+.tabs button[aria-selected=true]{background:var(--acc);color:var(--ink)}
+.ac.sel{outline:4px solid var(--acc)}
+.det{margin-top:26px;display:grid;grid-template-columns:auto 1fr;gap:26px;background:#fffdf6;color:var(--ink);border:3px solid #000;border-radius:18px;padding:22px;box-shadow:8px 8px 0 #000;scroll-margin-top:80px}
+.det .pics{display:flex;gap:10px}
+.det .pics figure{margin:0;text-align:center;font-size:13px;font-weight:700}
+.det .pics img{width:150px;aspect-ratio:3/4;object-fit:cover;border:3px solid var(--ink);border-radius:12px}
+.det .pics figure:last-child img{border-color:var(--sh)}
+.det .pics figcaption{margin-top:4px}
+.det h3{font-size:28px;margin:0}
+.det .motto{font-style:italic;color:var(--mut);margin:.2em 0 .8em}
+.det .row{margin:.45em 0}
+.det .row b{display:inline-block;min-width:150px}
+.tag{display:inline-block;font-size:14px;font-weight:700;border:2px solid var(--ink);border-radius:999px;padding:3px 10px;margin:2px 4px 2px 0}
+.tag.s{background:#d8f5c4}.tag.w{background:#ffd0d6}
+.det .ctas{margin-top:16px}
+.det .quizres{font-weight:800;color:var(--hot);margin:0 0 4px}
+.link{background:none;border:0;font:600 15px Rubik;text-decoration:underline;cursor:pointer;color:inherit;padding:0}
+.quiz{margin-top:26px;max-width:760px;background:var(--night2);border:3px solid #000;border-radius:18px;padding:24px;box-shadow:6px 6px 0 #000}
+.quiz .bar{height:10px;border:2px solid #000;border-radius:99px;background:#0c0f1c;overflow:hidden;margin-bottom:16px}
+.quiz .bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.quiz .qn{font-size:14px;color:#b9b4c9;font-weight:700}
+.quiz h3{font-size:24px;margin:.2em 0 .7em}
+.quiz .ans{display:grid;gap:10px}
+.quiz .ans button{text-align:left;font:600 17px/1.35 Rubik;color:var(--ink);background:#fffdf6;border:3px solid #000;border-radius:12px;padding:14px 16px;cursor:pointer;box-shadow:3px 3px 0 #000;transition:transform .1s}
+.quiz .ans button:hover{background:var(--acc);transform:translate(-1px,-1px)}
+.quiz .back{margin-top:14px;color:#b9b4c9}
+@media(max-width:760px){.det{grid-template-columns:1fr;padding:16px}.det .pics{justify-content:center}.det .pics img{width:130px}.det h3{font-size:24px;text-align:center}.det .motto{text-align:center}.det .row b{display:block;min-width:0}.quiz{padding:16px}.quiz h3{font-size:20px}.hero .cta.ghost{width:100%;justify-content:center}}
+
 /* стражи */
 .guards{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:34px}
 .gc{background:#fff;border:3px solid var(--ink);border-radius:var(--r);overflow:hidden;box-shadow:5px 5px 0 var(--ink)}
@@ -263,13 +295,36 @@ footer a{color:#cfc9e0}
   <p class="sub">Психологическая игра в стиле комикса. За 40 минут ты выберешь своего героя, найдёшь ценности, поставишь цель и встретишься со страхами, которые обычно решают за тебя. Здесь их можно победить — и забрать приём с собой в жизнь.</p>
   <div class="ctas">
    <a class="cta big go" href="play.html#go">Начать игру — бесплатно <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+     <a class="cta ghost" href="#choose" data-quiz>Какой я герой? Тест за минуту</a>
   </div>
   <div class="micro"><span>Без регистрации</span><span>Работает на телефоне</span><span>35–40 минут</span><span>Прогресс сохраняется</span></div>
   <p class="cont-line" id="cont" hidden></p>
  </div>
 </section>
 
-<!-- 2. Знакомо? -->
+<!-- 2. Выбор героя -->
+<section class="dark" id="choose">
+ <div class="wrap">
+  <div class="arch-head">
+   <div><span class="kicker">Шаг первый</span>
+   <h2>Кто ты в этой истории?</h2>
+   <p class="mut sub">Выбери героя сам или пройди короткий тест — 6 вопросов, меньше минуты. У каждого из 12 архетипов свои сильные стороны, свой главный страх и своя Тень.</p></div>
+   <div class="sw" role="group" aria-label="Облик героя"><button type="button" data-g="m" aria-pressed="true">Он</button><button type="button" data-g="f" aria-pressed="false">Она</button></div>
+  </div>
+  <div class="tabs" role="tablist">
+   <button type="button" role="tab" data-tab="grid" aria-selected="true">Выбрать самому</button>
+   <button type="button" role="tab" data-tab="quiz" aria-selected="false">Пройти тест</button>
+  </div>
+  <div id="pane-grid">
+   <div class="arch" id="arch"></div>
+   <p class="hint mut">Нажми на героя, чтобы узнать о нём больше.</p>
+  </div>
+  <div id="pane-quiz" hidden><div class="quiz" id="quiz"></div></div>
+  <div class="det" id="det" hidden></div>
+ </div>
+</section>
+
+<!-- 3. Знакомо? -->
 <section class="pain">
  <div class="wrap pain-grid">
   <div class="frame tilt reveal"><img src="img/bg/ch2.webp" alt="Уютный диван перед телевизором — зона комфорта" loading="lazy" width="1200" height="800"></div>
@@ -299,20 +354,6 @@ footer a{color:#cfc9e0}
    <div class="step reveal"><div class="pic"><img src="img/g/fail.webp" alt="" loading="lazy"></div><div class="tx"><h3>Встреть Стражей</h3><p>Страх провала, отвержения, Самозванец, Критик. Побеждай их картами настоящих техник.</p></div></div>
    <div class="step reveal"><div class="pic"><img src="img/bg/ch8.webp" alt="" loading="lazy"></div><div class="tx"><h3>Получи финал и разбор</h3><p>8 финалов и честный разбор полётов: где ты шёл к своему, а где тебя вели чужие ожидания.</p></div></div>
   </div>
- </div>
-</section>
-
-<!-- 4. Архетипы -->
-<section class="dark">
- <div class="wrap">
-  <div class="arch-head">
-   <div><span class="kicker">12 архетипов</span>
-   <h2>Какой герой ведёт тебя по жизни?</h2>
-   <p class="mut sub">И какая у него Тень — та версия, которую обычно не показывают. В конце пути вам предстоит встретиться.</p></div>
-   <div class="sw" role="group" aria-label="Облик героя"><button type="button" data-g="m" aria-pressed="true">Он</button><button type="button" data-g="f" aria-pressed="false">Она</button></div>
-  </div>
-  <div class="arch" id="arch"></div>
-  <p class="hint mut">Наведи или нажми на героя, чтобы увидеть его Тень.</p>
  </div>
 </section>
 
@@ -447,30 +488,89 @@ footer a{color:#cfc9e0}
 <div class="dock" id="dock"><a class="cta go" href="play.html#go">Начать игру — бесплатно</a></div>
 
 <script>
-/* архетипы: [ключ, имя М, имя Ж, тень М, тень Ж, девиз] */
-const ARCH=[
- ['seeker','Искатель','Искательница','Вечный странник','Вечная странница','Где-то там точно лучше'],
- ['warrior','Воин','Воительница','Тиран','Тиран','Побеждает. Отдыхать будет потом'],
- ['carer','Опекун','Опекунша','Мученик','Мученица','Всем поможет. Себе — в последнюю очередь'],
- ['rebel','Бунтарь','Бунтарка','Саморазрушитель','Саморазрушительница','Правила — чтобы проверять на прочность'],
- ['creator','Творец','Творец','Вечный черновик','Вечный черновик','Сорок идей и ни одной законченной. Пока'],
- ['jester','Шут','Шутиха','Клоун без лица','Клоун без лица','Если смешно, то не страшно. Почти'],
- ['sage','Мудрец','Мудрая','Холодный судья','Холодная судья','Прочитал о жизни всё. Осталось прожить'],
- ['magician','Маг','Волшебница','Манипулятор','Манипуляторша','Видит, как всё может быть'],
- ['ruler','Правитель','Правительница','Деспот','Деспот','Хочешь хорошо — сделай сам'],
- ['lover','Любящий','Любящая','Созависимый','Созависимая','Живёт сердцем. Иногда чужим'],
- ['innocent','Простодушный','Простодушная','Слепой оптимист','Слепая оптимистка','Верит, что всё будет хорошо'],
- ['orphan','Славный малый','Славная девчонка','Вечная жертва','Вечная жертва','Знает, как устроена жизнь']
-];
-const box=document.getElementById('arch');
-function drawArch(g){
- const f=g==='f';
- box.innerHTML=ARCH.map(a=>`<div class="ac" tabindex="0" role="button" aria-label="${a[f?2:1]} — показать Тень"><img loading="lazy" src="img/h/${a[0]}-${g}.webp" alt="${a[f?2:1]}"><img class="s" loading="lazy" src="img/s/${a[0]}-${g}.webp" alt="Тень: ${a[f?4:3]}"><div class="nm"><span class="ltn">${a[f?2:1]}<small>${a[5]}</small></span><span class="shn">${a[f?4:3]}<small>Тень</small></span></div></div>`).join('');
+/* архетипы (данные из игры): [ключ, имя М, имя Ж, тень М, тень Ж, девиз, сильные, слабости, главный Страж, описание Тени] */
+const ARCH=[["innocent", "Простодушный", "Простодушная", "Слепой оптимист", "Слепая оптимистка", "Верит, что всё будет хорошо. Иногда даже когда не будет.", ["Вера", "Оптимизм"], ["Наивность", "Зависимость от чужого мнения"], "Страх неизвестности", "отрицает проблемы: «само наладится»"], ["orphan", "Славный малый", "Славная девчонка", "Вечная жертва", "Вечная жертва", "Знает, как устроена жизнь. И что она чаще не на его стороне.", ["Реализм", "Свой среди своих"], ["Жалость к себе", "Сравнивает себя с другими"], "Страх отвержения", "«со мной всегда так»"], ["warrior", "Воин", "Воительница", "Тиран", "Тиран", "Побеждает. Отдыхать будет потом. Потом не наступает.", ["Упорство", "Смелость"], ["Перфекционизм", "Неумение отдыхать"], "Страх провала", "победа любой ценой, люди как средство"], ["carer", "Опекун", "Опекунша", "Мученик", "Мученица", "Всем поможет. Себе — в последнюю очередь, если останется время.", ["Забота", "Выносливость"], ["Забывает о себе", "Самообвинение"], "Страх отвержения", "«я всё для вас, а вы…»"], ["seeker", "Искатель", "Искательница", "Вечный странник", "Вечная странница", "Где-то там точно лучше. Надо только дойти.", ["Любопытство", "Независимость"], ["Нетерпение", "Недоверие"], "Страх неизвестности", "бежит от любой остановки и близости"], ["rebel", "Бунтарь", "Бунтарка", "Саморазрушитель", "Саморазрушительница", "Правила существуют, чтобы их проверять на прочность.", ["Смелость менять", "Честность"], ["Импульсивность", "Недоверие"], "Внутренний Критик", "ломает всё, включая себя"], ["lover", "Любящий", "Любящая", "Созависимый", "Созависимая", "Живёт сердцем. Иногда чужим.", ["Близость", "Умение ценить"], ["Ревность", "Забывает о себе"], "Страх отвержения", "растворяется в другом и теряет себя"], ["creator", "Творец", "Творец", "Вечный черновик", "Вечный черновик", "Сорок прекрасных идей и ни одной законченной. Пока.", ["Воображение", "Гибкость"], ["Сравнивает себя с другими", "Нетерпение"], "Самозванец", "начинает всё, не доводит ничего"], ["jester", "Шут", "Шутиха", "Клоун без лица", "Клоун без лица", "Если смешно, то не страшно. Почти.", ["Юмор", "Лёгкость"], ["Зависимость от чужого мнения", "Сравнивает себя с другими"], "Страх отвержения", "шутит, чтобы не чувствовать"], ["sage", "Мудрец", "Мудрая", "Холодный судья", "Холодная судья", "Прочитал о жизни всё. Осталось её прожить.", ["Ясность", "Наблюдательность"], ["Недоверие", "Перфекционизм"], "Внутренний Критик", "всё понял, ничего не прожил"], ["magician", "Маг", "Волшебница", "Манипулятор", "Манипуляторша", "Видит, как всё может быть. Не всегда спрашивает, хотят ли этого другие.", ["Видение", "Умение менять"], ["Контроль", "Нетерпение"], "Самозванец", "меняет людей под себя"], ["ruler", "Правитель", "Правительница", "Деспот", "Деспот", "Если хочешь, чтобы было сделано хорошо, сделай сам. И проверь дважды.", ["Ответственность", "Порядок"], ["Контроль", "Перфекционизм"], "Страх провала", "контроль ради контроля"]];
+const AK=Object.fromEntries(ARCH.map(a=>[a[0],a]));
+const ORDER=['seeker','warrior','carer','rebel','creator','jester','sage','magician','ruler','lover','innocent','orphan'];
+let G='m',SEL=null,FROMQ=false;
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nm=a=>a[G==='f'?2:1], shn=a=>a[G==='f'?4:3];
+const box=document.getElementById('arch'),det=document.getElementById('det');
+function drawArch(){
+ box.innerHTML=ORDER.map(k=>{const a=AK[k];return `<div class="ac${SEL===k?' sel':''}" data-k="${k}" tabindex="0" role="button" aria-label="${esc(nm(a))}"><img loading="lazy" src="img/h/${k}-${G}.webp" alt="${esc(nm(a))}"><img class="s" loading="lazy" src="img/s/${k}-${G}.webp" alt="Тень: ${esc(shn(a))}"><div class="nm"><span class="ltn">${esc(nm(a))}<small>${esc(a[5].split('.')[0])}</small></span><span class="shn">${esc(shn(a))}<small>Тень</small></span></div></div>`}).join('');
 }
-drawArch('m');
-box.addEventListener('click',e=>{const c=e.target.closest('.ac');if(c)c.classList.toggle('on')});
-box.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('ac')){e.preventDefault();e.target.classList.toggle('on')}});
-document.querySelectorAll('.sw button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.sw button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawArch(b.dataset.g)}));
+function showDet(k,scroll){SEL=k;const a=AK[k];det.hidden=false;
+ det.innerHTML=`<div class="pics"><figure><img src="img/h/${k}-${G}.webp" alt=""><figcaption>${esc(nm(a))}</figcaption></figure><figure><img src="img/s/${k}-${G}.webp" alt=""><figcaption>Тень: ${esc(shn(a))}</figcaption></figure></div>
+ <div>${FROMQ?'<p class="quizres">Твой герой по тесту</p>':''}<h3>${esc(nm(a))}</h3><p class="motto">${esc(a[5])}</p>
+ <div class="row"><b>Сильные стороны</b> ${a[6].map(x=>`<span class="tag s">${esc(x)}</span>`).join('')}</div>
+ <div class="row"><b>Слабости</b> ${a[7].map(x=>`<span class="tag w">${esc(x)}</span>`).join('')}</div>
+ <div class="row"><b>Главный Страж</b> ${esc(a[8])}</div>
+ <div class="row"><b>Тень</b> ${esc(shn(a))}: ${esc(a[9])}</div>
+ <div class="ctas"><a class="cta go" href="play.html#go=${k}-${G}">Начать игру: ${esc(nm(a))} →</a>${FROMQ?'<button type="button" class="link" data-again>Пройти тест ещё раз</button>':''}</div></div>`;
+ drawArch();updDock();if(scroll)det.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});}
+drawArch();
+box.addEventListener('click',e=>{const c=e.target.closest('.ac');if(c){FROMQ=false;showDet(c.dataset.k,true)}});
+box.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('ac')){e.preventDefault();FROMQ=false;showDet(e.target.dataset.k,true)}});
+document.querySelectorAll('.sw button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.sw button').forEach(x=>x.setAttribute('aria-pressed',x===b));G=b.dataset.g;drawArch();if(SEL&&!det.hidden)showDet(SEL,false)}));
+
+/* вкладки */
+function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+ document.getElementById('pane-grid').hidden=t!=='grid';document.getElementById('pane-quiz').hidden=t!=='quiz';
+ if(t==='quiz'){det.hidden=true;startQuiz()}else if(SEL){FROMQ=false;showDet(SEL,false)}}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
+document.querySelectorAll('[data-quiz]').forEach(a=>a.addEventListener('click',()=>{tab('quiz');goal('landing_quiz')}));
+det.addEventListener('click',e=>{if(e.target.closest('[data-again]')){tab('quiz');document.getElementById('choose').scrollIntoView({block:'start'})}});
+
+/* тест: в каждом вопросе 4 ответа, каждый даёт балл трём архетипам, все 12 покрыты */
+const QUIZ=[
+ ['Свободный день. Что тебя зарядит?',[
+  ['Уехать туда, где ещё не был(а)',['seeker','rebel','magician']],
+  ['Собрать близких и приготовить для всех что-нибудь вкусное',['carer','lover','orphan']],
+  ['Наконец довести до ума своё дело',['creator','warrior','ruler']],
+  ['Книга, прогулка и никаких планов',['sage','innocent','jester']]]],
+ ['Что тебя сильнее всего злит?',[
+  ['Несправедливость и глупые правила',['rebel','warrior','orphan']],
+  ['Когда кому-то плохо, а все проходят мимо',['carer','lover','innocent']],
+  ['Хаос и безответственность',['ruler','sage','magician']],
+  ['Скука и рутина',['seeker','jester','creator']]]],
+ ['В компании ты обычно…',[
+  ['Тот(та), кто всех смешит',['jester','innocent','rebel']],
+  ['Тот(та), кто всё организует',['ruler','warrior','carer']],
+  ['Тот(та), к кому идут за советом',['sage','magician','orphan']],
+  ['Находишь одного интересного человека и пропадаешь в разговоре',['lover','creator','seeker']]]],
+ ['Чего ты боишься больше всего?',[
+  ['Провалиться у всех на глазах',['warrior','ruler','innocent']],
+  ['Оказаться ненужным(ой)',['carer','lover','orphan']],
+  ['Что раскусят: «да он(а) ничего не умеет»',['creator','magician','jester']],
+  ['Застрять на одном месте навсегда',['seeker','rebel','sage']]]],
+ ['Какая фраза больше про тебя?',[
+  ['«Всё будет хорошо, я верю»',['innocent','lover','carer']],
+  ['«Сначала разберусь, как это устроено»',['sage','ruler','orphan']],
+  ['«А давай попробуем по-другому»',['rebel','creator','magician']],
+  ['«Трудно? Тем интереснее»',['warrior','seeker','jester']]]],
+ ['Какую суперсилу ты бы взял(а)?',[
+  ['Видеть людей и вещи насквозь',['sage','magician','orphan']],
+  ['Исцелять',['carer','lover','innocent']],
+  ['Быть несокрушимым(ой)',['warrior','ruler','rebel']],
+  ['Создавать что угодно из воздуха',['creator','jester','seeker']]]]
+];
+let QI=0,SC={},LASTQ={};
+function startQuiz(){QI=0;SC={};LASTQ={};drawQ()}
+function drawQ(){const q=QUIZ[QI],el=document.getElementById('quiz');
+ el.innerHTML=`<div class="bar"><i style="width:${QI/QUIZ.length*100}%"></i></div><div class="qn">Вопрос ${QI+1} из ${QUIZ.length}</div><h3>${esc(q[0])}</h3>
+ <div class="ans">${q[1].map((a,i)=>`<button type="button" data-i="${i}">${esc(a[0])}</button>`).join('')}</div>
+ ${QI?'<button type="button" class="link back" data-back>← Назад</button>':''}`;}
+document.getElementById('quiz').addEventListener('click',e=>{
+ if(e.target.closest('[data-back]')){QI--;const prev=LASTQ[QI];if(prev)prev.forEach(k=>SC[k]--);drawQ();return}
+ const b=e.target.closest('.ans button');if(!b)return;const ks=QUIZ[QI][1][+b.dataset.i][1];
+ ks.forEach(k=>SC[k]=(SC[k]||0)+1);LASTQ[QI]=ks;QI++;
+ if(QI<QUIZ.length)return drawQ();
+ /* итог: больше всего баллов; при равенстве — тот, кто чаще встречался в последних ответах */
+ let best=null,bs=-1;for(const k of ORDER){let v=(SC[k]||0)*100;for(let i=QUIZ.length-1;i>=0;i--)if(LASTQ[i]&&LASTQ[i].includes(k))v+=i;if(v>bs){bs=v;best=k}}
+ goal('landing_quiz_done',{arch:best});
+ document.getElementById('quiz').innerHTML=`<div class="bar"><i style="width:100%"></i></div><h3>Готово! Твой герой ниже.</h3><button type="button" class="link" data-redo>Пройти заново</button>`;
+ FROMQ=true;showDet(best,true);});
+document.getElementById('quiz').addEventListener('click',e=>{if(e.target.closest('[data-redo]')){det.hidden=true;startQuiz()}});
 
 /* продолжить сохранённую партию */
 try{const sv=JSON.parse(localStorage.getItem('hero-path-save')||'null');
@@ -480,8 +580,10 @@ try{const sv=JSON.parse(localStorage.getItem('hero-path-save')||'null');
 /* шапка и липкая кнопка */
 const top_=document.getElementById('top'),dock=document.getElementById('dock'),hero=document.querySelector('.hero'),fin=document.querySelector('.final');
 function onScroll(){const y=scrollY,h=hero.offsetHeight;top_.classList.toggle('solid',y>h-80);
- const fr=fin.getBoundingClientRect();dock.classList.toggle('show',y>h*0.8&&fr.top>innerHeight)}
+ const fr=fin.getBoundingClientRect();const cr=document.getElementById('choose').getBoundingClientRect();
+ dock.classList.toggle('show',y>h*0.8&&fr.top>innerHeight&&!(cr.top<innerHeight*0.6&&cr.bottom>innerHeight*0.4))}
 addEventListener('scroll',onScroll,{passive:true});onScroll();
+function updDock(){const a=dock.querySelector('a');if(SEL){a.href=`play.html#go=${SEL}-${G}`;a.textContent=`Начать игру: ${nm(AK[SEL])} →`}}
 
 /* появление блоков */
 if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});document.querySelectorAll('.reveal').forEach(el=>io.observe(el))}
