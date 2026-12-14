@@ -509,7 +509,7 @@ function showDet(k,scroll){SEL=k;const a=AK[k];det.hidden=false;
  <div class="row"><b>Главный Страж</b> ${esc(a[8])}</div>
  <div class="row"><b>Тень</b> ${esc(shn(a))}: ${esc(a[9])}</div>
  <div class="ctas"><a class="cta go" href="play.html#go=${k}-${G}">Начать игру: ${esc(nm(a))} →</a><a class="cta shd go" href="play.html#go=${k}-${G}-sh">Сыграть за Тень: ${esc(shn(a))}</a>${FROMQ?'<button type="button" class="link" data-again>Пройти тест ещё раз</button>':''}</div>
- <p class="shnote">За Тень путь идёт наоборот: начинаешь злодеем в броне и с тёмными приёмами, а в Пещере встречаешь свою светлую сторону.</p></div>`;
+ <p class="shnote">За Тень ты идёшь к той же своей цели, но в броне и с тёмными приёмами. Они помогают пробиться, только с каждым разом броня толще, а цель дальше. А в Пещере тебя ждёт твоя Тень — ${esc(nm(a))}.</p></div>`;
  drawArch();updDock();if(scroll)det.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});}
 drawArch();
 box.addEventListener('click',e=>{const c=e.target.closest('.ac');if(c){FROMQ=false;showDet(c.dataset.k,true)}});
