@@ -691,8 +691,12 @@ function debrief(){const t=[];const L=S.log;
 function pickAds(){const gd=A().gd;const o=[LINKS.tg];o.push(['fail','impostor','critic'].includes(gd)?LINKS.books:LINKS.cons);o.push(S.sc.sh>=5||S.fails[gd]>=2?LINKS.help:o[1]===LINKS.books?LINKS.cons:LINKS.books);o.push(LINKS.sup);return [...new Set(o)];}
 
 window.__hp={get S(){return S},H};
-/* вход с лендинга: play.html#go — сразу к выбору героя, #continue — продолжить сохранённый путь */
-(function(){const h=location.hash;if(h==='#go'||h==='#continue')history.replaceState(null,'',location.pathname);if(h==='#continue'&&loadSave())return H.cont();if(h==='#go'&&!loadSave())return H.start();title();})();
+/* вход с лендинга: play.html#go — сразу к выбору героя, #go=seeker-f — сразу за этого героя (к выбору ценностей), #continue — продолжить сохранённый путь */
+(function(){const h=location.hash;if(/^#(go|continue)/.test(h))history.replaceState(null,'',location.pathname);
+ if(h==='#continue'&&loadSave())return H.cont();
+ const m=h.match(/^#go=([a-z]+)(?:-([mf]))?$/);
+ if(m&&ARCH.some(a=>a.k===m[1])){goal('start');S=newState();H.arch(m[1]);if(m[2])H.gen(m[2]);return;}
+ if(h==='#go'&&!loadSave())return H.start();title();})();
 }
 </script>
 </body>
