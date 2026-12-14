@@ -152,6 +152,8 @@ section{padding:72px 0}
 .tag{display:inline-block;font-size:14px;font-weight:700;border:2px solid var(--ink);border-radius:999px;padding:3px 10px;margin:2px 4px 2px 0}
 .tag.s{background:#d8f5c4}.tag.w{background:#ffd0d6}
 .det .ctas{margin-top:16px}
+.cta.shd{background:var(--sh);color:#fff;font-size:17px;padding:14px 22px;box-shadow:4px 4px 0 var(--ink)}
+.det .shnote{font-size:14px;color:var(--mut);margin:.8em 0 0}
 .det .quizres{font-weight:800;color:var(--hot);margin:0 0 4px}
 .link{background:none;border:0;font:600 15px Rubik;text-decoration:underline;cursor:pointer;color:inherit;padding:0}
 .quiz{margin-top:26px;max-width:760px;background:var(--night2);border:3px solid #000;border-radius:18px;padding:24px;box-shadow:6px 6px 0 #000}
@@ -308,7 +310,7 @@ footer a{color:#cfc9e0}
   <div class="arch-head">
    <div><span class="kicker">Шаг первый</span>
    <h2>Кто ты в этой истории?</h2>
-   <p class="mut sub">Выбери героя сам или пройди короткий тест — 6 вопросов, меньше минуты. У каждого из 12 архетипов свои сильные стороны, свой главный страх и своя Тень.</p></div>
+   <p class="mut sub">Выбери героя сам или пройди короткий тест — 6 вопросов, меньше минуты. У каждого из 12 архетипов свои сильные стороны, свой главный страх и своя Тень. За Тень тоже можно сыграть.</p></div>
    <div class="sw" role="group" aria-label="Облик героя"><button type="button" data-g="m" aria-pressed="true">Он</button><button type="button" data-g="f" aria-pressed="false">Она</button></div>
   </div>
   <div class="tabs" role="tablist">
@@ -506,7 +508,8 @@ function showDet(k,scroll){SEL=k;const a=AK[k];det.hidden=false;
  <div class="row"><b>Слабости</b> ${a[7].map(x=>`<span class="tag w">${esc(x)}</span>`).join('')}</div>
  <div class="row"><b>Главный Страж</b> ${esc(a[8])}</div>
  <div class="row"><b>Тень</b> ${esc(shn(a))}: ${esc(a[9])}</div>
- <div class="ctas"><a class="cta go" href="play.html#go=${k}-${G}">Начать игру: ${esc(nm(a))} →</a>${FROMQ?'<button type="button" class="link" data-again>Пройти тест ещё раз</button>':''}</div></div>`;
+ <div class="ctas"><a class="cta go" href="play.html#go=${k}-${G}">Начать игру: ${esc(nm(a))} →</a><a class="cta shd go" href="play.html#go=${k}-${G}-sh">Сыграть за Тень: ${esc(shn(a))}</a>${FROMQ?'<button type="button" class="link" data-again>Пройти тест ещё раз</button>':''}</div>
+ <p class="shnote">За Тень путь идёт наоборот: начинаешь злодеем в броне и с тёмными приёмами, а в Пещере встречаешь свою светлую сторону.</p></div>`;
  drawArch();updDock();if(scroll)det.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});}
 drawArch();
 box.addEventListener('click',e=>{const c=e.target.closest('.ac');if(c){FROMQ=false;showDet(c.dataset.k,true)}});
@@ -575,7 +578,7 @@ document.getElementById('quiz').addEventListener('click',e=>{if(e.target.closest
 /* продолжить сохранённую партию */
 try{const sv=JSON.parse(localStorage.getItem('hero-path-save')||'null');
  if(sv&&sv.v===2&&sv.arch){const a=ARCH.find(x=>x[0]===sv.arch);const el=document.getElementById('cont');
-  el.innerHTML=`У тебя есть начатый путь${a?` — ${a[sv.g==='f'?2:1]}`:''}, глава ${sv.ch}. <a href="play.html#continue">Продолжить →</a>`;el.hidden=false;}}catch(e){}
+  el.innerHTML=`У тебя есть начатый путь${a?` — ${a[(sv.mode==='shadow'?3:1)+(sv.g==='f'?1:0)]}`:''}, глава ${sv.ch}. <a href="play.html#continue">Продолжить →</a>`;el.hidden=false;}}catch(e){}
 
 /* шапка и липкая кнопка */
 const top_=document.getElementById('top'),dock=document.getElementById('dock'),hero=document.querySelector('.hero'),fin=document.querySelector('.final');
@@ -591,7 +594,7 @@ else document.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'));
 
 /* цели Метрики */
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a');if(!a)return;
- if(a.classList.contains('go'))goal('cta_play');
+ if(a.classList.contains('go'))goal('cta_play',/-sh$/.test(a.getAttribute('href'))?{mode:'shadow'}:undefined);
  else if(a.dataset.ym)goal(a.dataset.ym,{u:a.href});});
 </script>
 </body>

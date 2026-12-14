@@ -87,6 +87,9 @@ button{font:inherit;cursor:pointer}
 .tc b{display:block}.tc small{display:block;font-size:13px;line-height:1.3;color:inherit;opacity:.85}
 .tc .sc{position:absolute;right:8px;top:6px;font-size:12px;font-weight:800}
 .tc.best{outline:3px dashed var(--good)}
+.tc b{padding-right:34px}.pick{display:flex;flex-direction:column;justify-content:flex-start}
+.tc.dark{background:light-dark(#e9dcf7,#3a2550)}.tc.dark.on{background:var(--acc);color:#1b1b2b}
+.mode{display:inline-flex;border:3px solid var(--line);border-radius:999px;overflow:hidden;margin:6px 0 4px}.mode button{font:800 15px Rubik;border:0;padding:9px 18px;background:var(--card);color:var(--ink);cursor:pointer}.mode button[aria-pressed=true]{background:var(--acc);color:#1b1b2b}.mode button.shm[aria-pressed=true]{background:var(--sh);color:#fff}
 .chance{font-family:'Rubik Mono One';font-size:28px}
 .meter{height:14px;border:3px solid var(--line);border-radius:8px;overflow:hidden;background:light-dark(#eee,#2c3150);margin:6px 0 2px}
 .meter span{display:block;height:100%;background:var(--good)}
@@ -158,8 +161,11 @@ const GUARD={
  impostor:{n:'Самозванец',img:'g/impostor',look:'Тип в чужом плаще и накладных усах. Указывает на тебя пальцем.',ph:['«Скоро поймут, что ты ничего не умеешь.»','«Тебе просто повезло. Опять.»','«Настоящие герои не такие. Посмотри на себя.»','«Ещё один курс — и тогда, может быть, ты будешь готов.»'],best:['diary','scale','good'],bad:['grow'],badw:'ещё один план не доказывает, что ты справишься'},
  unknown:{n:'Страх неизвестности',img:'g/unknown',look:'Говорящий туман с глазами и очень широкой улыбкой.',ph:['«Лучше знакомое плохое, чем незнакомое хорошее.»','«А вдруг там ещё хуже? Ты же не знаешь!»','«Просчитай всё. Абсолютно всё. Потом иди.»','«Туман не кончится никогда. Хи-хи.»'],best:['ground','exposure','breath'],bad:['wheel'],badw:'контроль всего подряд туман только сгущает'},
  critic:{n:'Внутренний Критик',img:'g/critic',look:'Строгий филин-учитель с указкой и красным карандашом.',ph:['«Могло быть и лучше. Как всегда.»','«Это что, по-твоему, старание? Переделать.»','«Другие в твоём возрасте уже давно…»','«Я ругаю тебя для твоего же блага. Ты же понимаешь?»'],best:['defuse','compassion','good'],bad:['socr'],badw:'спорить с Критиком — значит играть на его поле'},
- shadow:{n:'Тень',img:null,look:'Это ты. Только та версия, которую ты обычно не показываешь.',ph:['«Ты же знаешь, что я права. Я — это ты, только честнее.»','«Сколько можно притворяться хорошим?»','«Без меня ты бы давно сдался. Это я тебя вёл.»','«Прогонишь меня — вернусь ночью.»'],best:['accept','compassion','valstep'],bad:['socr','exper'],badw:'Тень не побеждают и не опровергают, её признают'}
+ shadow0:{n:'Тень',img:null,look:'Это ты. Только та версия, которую ты обычно не показываешь.',ph:['«Ты же знаешь, что я права. Я — это ты, только честнее.»','«Сколько можно притворяться хорошим?»','«Без меня ты бы давно сдался. Это я тебя вёл.»','«Прогонишь меня — вернусь ночью.»'],best:['accept','compassion','valstep'],bad:['socr','exper'],badw:'Тень не побеждают и не опровергают, её признают'}
 };
+/* Путь Тени: в главе 9 навстречу выходит Свет — светлая версия героя */
+const LIGHT={n:'Свет',img:null,look:'Это тоже ты. Та версия, которую ты когда-то спрятал(а) поглубже, чтобы не мешала побеждать.',ph:['«Привет. Помнишь меня? Ты был(а) мной, пока не стало слишком больно.»','«Ты защищал(а) меня все эти годы. Спасибо. Можно уже опустить щит.»','«Мне не нужна твоя корона. Мне нужно, чтобы ты перестал(а) воевать с собой.»','«Прогонишь меня — я всё равно буду тебе сниться.»'],best:['accept','compassion','valstep'],bad:['socr','exper','dom','deval','blame','mask'],badw:'Свет не продавить и не обесценить, его можно только впустить'};
+Object.defineProperty(GUARD,'shadow',{get(){return S&&S.mode==='shadow'?LIGHT:GUARD.shadow0},enumerable:false});
 const CARDS={
  diary:{n:'Дневник мыслей',sc:'КПТ',t:'Записать мысль и найти, где она преувеличивает.',b:15,c:1,fx:'Ясность +1',l:['Пишу: «Я всё провалю». Проверяю: всё — это сколько? Пока ровно ноль раз.','Мысль записана. На бумаге она выглядит гораздо скромнее.']},
  socr:{n:'Сократовский диалог',sc:'КПТ',t:'Задать страху вопросы, пока он не запутается.',b:15,c:1,fx:'',l:['А откуда ты это знаешь? А были случаи, когда было иначе?','Хорошо, а какие у тебя доказательства, кроме громкого голоса?']},
@@ -176,8 +182,14 @@ const CARDS={
  breath:{n:'Дыхание 4-7-8',sc:'Тело',t:'Успокоить тело, чтобы думать.',b:5,c:0,fx:'отменяет штраф слабостей',l:['Вдох на четыре, задержка на семь, выдох на восемь. Так. Теперь можно думать.']},
  ground:{n:'Заземление 5-4-3-2-1',sc:'Тело',t:'Вернуться в «здесь и сейчас».',b:10,c:0,fx:'',l:['Пять вещей вижу, четыре слышу, три трогаю… Я здесь. Туман там.']},
  compassion:{n:'Самосострадание',sc:'ACT/CFT',t:'Поговорить с собой как с другом.',b:10,c:1,fx:'Энергия +1 после провала',l:['Что бы я сказал(а) другу на моём месте? Вот это и скажу себе.','Мне трудно, и это нормально. Я рядом с собой.']},
- good:{n:'Достаточно хорошо',sc:'КПТ',t:'Отпустить идеал ради шага.',b:10,c:0,fx:'',l:['Не идеально? Отлично. Идеально — это никогда.','Достаточно хорошо — это уже хорошо.']}
+ good:{n:'Достаточно хорошо',sc:'КПТ',t:'Отпустить идеал ради шага.',b:10,c:0,fx:'',l:['Не идеально? Отлично. Идеально — это никогда.','Достаточно хорошо — это уже хорошо.']},
+ /* тёмные приёмы — только у Тени: сильные и бесплатные, но каждый раз броня толще */
+ dom:{n:'Надавить',sc:'Тёмный приём',t:'Заставить страх замолчать силой.',b:25,c:0,fx:'Броня +1',dark:1,l:['Молчать. Здесь решаю я.','Я сказал(а) — отойди.']},
+ deval:{n:'Обесценить',sc:'Тёмный приём',t:'«Да не очень-то и хотелось».',b:20,c:0,fx:'Броня +1, Ясность −1',dark:1,l:['Подумаешь. Мне это вообще не нужно было.','Смешно. И это ты называешь страхом?']},
+ blame:{n:'Свалить на других',sc:'Тёмный приём',t:'«Это они во всём виноваты».',b:20,c:0,fx:'Броня +1, Опора −1',dark:1,l:['Это не я. Это они меня довели.','Если бы мне не мешали, всё было бы отлично.']},
+ mask:{n:'Сделать вид, что не больно',sc:'Тёмный приём',t:'Улыбнуться и ничего не почувствовать.',b:20,c:0,fx:'Броня +1, Энергия −1',dark:1,l:['Мне вообще не страшно. Совсем. Ни капельки.','Всё отлично. Улыбаемся.']}
 };
+const DARK=Object.keys(CARDS).filter(k=>CARDS[k].dark), LIGHTC=Object.keys(CARDS).filter(k=>!CARDS[k].dark);
 const START_POOL=['diary','socr','decat','defuse','scale','breath','ground','good'];
 const VALUES={
  'Свобода':['Уйти от нелюбимого дела в своё','Перестать жить по чужому расписанию'],
@@ -321,6 +333,9 @@ const CH=[null,
  {n:'Возвращение',pl:'Родной двор, но другой',bg:'bg/ch8',d:3,t:'Двор тот же. Калитка та же. Только ты уже немного другой. Соседи это замечают первыми.'}
 ];
 const LAST=12;
+const CH_SH={1:'Утром на крыльце лежит письмо без обратного адреса. Внутри одна строчка: твоя цель. Почерк твой, только старый — из времён, когда ты ещё не носил(а) броню.',
+ 9:'В пещере сотни зеркал. В каждом ты, в привычной броне. В самом дальнем — тоже ты, но без брони, и улыбается так тепло, что хочется отвернуться.',
+ 12:'Двор тот же. Калитка та же. Соседи по привычке переходят на другую сторону улицы. А потом останавливаются: что-то в тебе изменилось. В хорошую сторону.'};
 const COMP={
  mentor:{n:'Наставник',img:'c/mentor',perk:'Разговор: Ясность +1 и +15% к шансу в этой главе',join:3,beats:[
    ['«Когда-то я тоже шёл к вершине. И свернул у самой развилки. Говорят, правильно сделал. Я до сих пор не уверен».',[['Спросить, что было дальше',{cl:1}],['Сказать, что он молодец',{sup:1}]]],
@@ -349,6 +364,17 @@ const ENDS={
  alien:{n:'Чужая цель',t:'Ты дошёл(шла). На вершине красиво, но пусто: эта цель была чужой. Зато теперь ты знаешь, чего не хочешь. Это знание стоит целого пути.'},
  path:{n:'Путь важнее',t:'До вершины ты не дошёл(шла). Но ты больше не тот человек, который сидел на диване в первой главе. Иногда путь и есть награда.'}
 };
+const ENDS_SH={
+ burn:{n:'Выгорание',t:'Держать броню круглые сутки оказалось дороже любой битвы. Силы кончились раньше, чем страх. Даже злодеям нужен отдых.'},
+ comfort:{n:'Старая роль',t:'Ты остался(лась) тем, кем привык(ла) быть. Злодеем удобно: все заранее знают, чего от тебя ждать. Письмо с целью лежит на полке и иногда тихо шуршит.'},
+ guide:{n:'Проводник',t:'Ты прошёл(шла) путь от злодея до того, к кому приходят за советом. Особенно те, кто сам прячется в броне. Тебе они верят: ты знаешь, как это изнутри.'},
+ shadow:{n:'Встреча со Светом',t:'Ты не превратил(ась) в светлого героя, и не надо было. Ты стал(а) цельным человеком: тёмное больше не воюет со светлым, а держит его за руку. Броня висит на гвозде. На всякий случай.'},
+ own:{n:'Своя цель',t:'Ты дошёл(шла), и на вершине оказалось то, что нужно именно тебе, а не то, чем можно всех напугать. Броня по дороге стала заметно легче.'},
+ other:{n:'Другая цель',t:'По дороге ты понял(а), что воевал(а) не за то. Нашлась настоящая цель, и для неё броня не нужна.'},
+ alien:{n:'Чужая цель',t:'Ты дошёл(шла) и взял(а) вершину силой. Красиво, но пусто: эта цель была нужна, чтобы тебя боялись, а не чтобы тебе было хорошо.'},
+ path:{n:'Путь важнее',t:'До вершины ты не дошёл(шла). Но броня треснула, и через трещину впервые за долгое время проходит свет.'},
+ tyrant:{n:'Тёмный властелин',t:'Броня стала такой толстой, что сквозь неё ничего не проходит: ни страх, ни люди. Ты на вершине своей башни, в одиночестве. Очень надёжно. Очень тихо.'}
+};
 const LINKS={
  tg:{t:'Полезности для себя',d:'Telegram-канал психолога: техники, которые можно делать самому',u:'https://t.me/mnogopolzipsy'},
  cons:{t:'Консультация психолога',d:'Когда свой Страж слишком большой, чтобы идти одному',u:'https://andreycbt.ru'},
@@ -357,6 +383,12 @@ const LINKS={
  sup:{t:'Супервизия для психологов',d:'Если вы сами психолог и узнали в игре своих клиентов',u:'https://t.me/CBTSupervision'}
 };
 const SC=[['en','Энергия','#f0a020','Эн'],['br','Смелость','#e2384d','См'],['cl','Ясность','#2b7fd9','Яс'],['sup','Опора','#2fa36b','Оп'],['sh','Тень','#6b3fa0','Тень']];
+/* Путь Тени: шкала «Тень» превращается в «Броню» — сколько защиты между тобой и миром */
+const isSh=()=>!!(S&&S.mode==='shadow');
+const scN=k=>k==='sh'&&isSh()?'Броня':SC.find(x=>x[0]===k)[1];
+const shT=t=>isSh()?String(t).replace(/Тень ([−+])/g,'Броня $1'):t;
+const insN=o=>isSh()&&o.k==='shadow'?'Во мне есть и светлое, и это не слабость':o.n;
+const endsKey=e=>isSh()?'sh:'+e:e;
 
 /* ================= СОСТОЯНИЕ ================= */
 let S=null;
@@ -368,28 +400,32 @@ const gt=t=>t.replace(/([А-Яа-яЁё]+)\(([а-яё]+)\)/g,(m,a,b)=>{ if(!S||S
  if(b==='ой'&&a.endsWith('ым'))return a.slice(0,-2)+b;
  if(b==='на'&&a.endsWith('ен'))return a.slice(0,-2)+'на';
  return a+b;});
-const nm=()=>A().n[S.g==='f'?1:0], shn=()=>A().sh[S.g==='f'?1:0];
-const por=()=>`img/h/${S.arch}-${S.g}.webp`, spor=()=>`img/s/${S.arch}-${S.g}.webp`;
-function newState(){return{v:2,arch:null,g:'m',vals:[],goal:null,goalV:null,now:5,sc:{en:6,br:3,cl:2,sup:3,sh:1},own:0,ch:1,step:'card',hand:[],use:{},str:[],weak:[],forged:[],sold:false,ins:[],expo:{},
+/* в режиме Тени герой и его отражение меняются местами: играешь за Тень, а «другой» — светлый архетип */
+const lnm=()=>A().n[S.g==='f'?1:0], dnm=()=>A().sh[S.g==='f'?1:0];
+const nm=()=>isSh()?dnm():lnm(), shn=()=>isSh()?lnm():dnm();
+const lpor=()=>`img/h/${S.arch}-${S.g}.webp`, dpor=()=>`img/s/${S.arch}-${S.g}.webp`;
+const por=()=>isSh()?dpor():lpor(), spor=()=>isSh()?lpor():dpor();
+function newState(){return{v:2,mode:'hero',dark:0,arch:null,g:'m',vals:[],goal:null,goalV:null,now:5,sc:{en:6,br:3,cl:2,sup:3,sh:1},own:0,ch:1,step:'card',hand:[],use:{},str:[],weak:[],forged:[],sold:false,ins:[],expo:{},
  comp:{},beat:{},miss:{},need:{},helped:0,fellowSaved:false,trick:false,voices:[],stay:0,onFalse:false,leftFalse:false,tookFalse:0,refined:0,passed:{},fails:{},log:[],acceptShadow:false,reached:false,acts:0,g4:null,pace:false,mentorBoost:false,adShown:false,rests:0,chLog:[],
  locs:[],loc:null,q:{},qa:{},qdone:[],dreams:[],evs:[]}}
 function add(fx,note){ if(!fx)return; const out=[];
  for(const k in fx){ if(k==='own'){S.own=clamp(S.own+fx[k],-6,6);continue}
   const before=S.sc[k]; S.sc[k]=clamp(S.sc[k]+fx[k],0,10); const d=S.sc[k]-before;
-  if(d) out.push(`${SC.find(x=>x[0]===k)[1]} ${d>0?'+':'−'}${Math.abs(d)}`);}
+  if(d) out.push(`${scN(k)} ${d>0?'+':'−'}${Math.abs(d)}`);}
  if(out.length&&note!==false) toast(out.join(', ')); }
 let toastQ=[];function toast(t){toastQ.push(t)}
 function flush(){const t=toastQ.join(' · ');toastQ=[];return t?`<p class="mut"><b>${esc(t)}</b></p>`:''}
 function save(){try{localStorage.setItem('hero-path-save',JSON.stringify(S))}catch(e){}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem('hero-path-save')||'null');return s&&s.v===2?s:null}catch(e){return null}}
 function endsSeen(){try{return JSON.parse(localStorage.getItem('hero-path-ends')||'[]')}catch(e){return[]}}
-const fx2t=fx=>Object.entries(fx||{}).map(([k,v])=>(k==='own'?'Своё':SC.find(x=>x[0]===k)[1])+' '+(v>0?'+':'−')+Math.abs(v)).join(', ');
+const svName=sv=>{const a=ARCH.find(a=>a.k===sv.arch);return a[sv.mode==='shadow'?'sh':'n'][sv.g==='f'?1:0]};
+const fx2t=fx=>Object.entries(fx||{}).map(([k,v])=>(k==='own'?'Своё':scN(k))+' '+(v>0?'+':'−')+Math.abs(v)).join(', ');
 
 /* ================= ОТРИСОВКА ================= */
 function hud(on){const h=$('#hud');h.style.display=on?'block':'none';if(!on)return;
  const cs=Object.keys(S.comp).filter(k=>S.comp[k]==='on');
- $('#hudin').innerHTML=`<img src="${por()}" alt=""><div class="who">${esc(nm())}<small>Глава ${S.ch}/${LAST} · ${esc(chName())}</small></div>
- <div class="bars">${SC.map(([k,n,c,a])=>`<div class="bar"><b><span><span class="lf">${n}</span><span class="la">${a}</span></span><span>${S.sc[k]}</span></b><i><span style="width:${S.sc[k]*10}%;background:${c}"></span></i></div>`).join('')}</div>
+ $('#hudin').innerHTML=`<img src="${por()}" alt=""><div class="who">${esc(nm())}${isSh()?' <small style="display:inline;color:var(--sh)">(Тень)</small>':''}<small>Глава ${S.ch}/${LAST} · ${esc(chName())}</small></div>
+ <div class="bars">${SC.map(([k,n,c,a])=>`<div class="bar"><b><span><span class="lf">${scN(k)}</span><span class="la">${k==='sh'&&isSh()?'Бр':a}</span></span><span>${S.sc[k]}</span></b><i><span style="width:${S.sc[k]*10}%;background:${c}"></span></i></div>`).join('')}</div>
  ${cs.length?`<div class="comps">${cs.map(k=>`<img src="img/${COMP[k].img}.webp" alt="${esc(COMP[k].n)}" title="${esc(COMP[k].n)}">`).join('')}</div>`:''}
  <div class="chap">${Array.from({length:LAST},(_,i)=>i+1).map(i=>`<span class="${i<S.ch?'on':i===S.ch?'now':''}"></span>`).join('')}</div>`;}
 function chName(){const c=CH[S.ch];return c.map&&S.loc?LOCS[S.loc].n:c.n}
@@ -405,23 +441,32 @@ function title(){hud(false);const seen=endsSeen();const sv=loadSave();
  view(`<div class="title"><div>${scene('img/bg/title.webp','')}</div><div><h1>Путь героя</h1>
  <p class="lead">Чего ты на самом деле хочешь — и что мешает туда дойти?</p>
  <p>За 40 минут ты пройдёшь путь героя: найдёшь свои ценности, выберешь цель и встретишься со страхами, которые обычно решают за тебя. Здесь их можно победить — и забрать приём с собой в жизнь.</p>
- <ul class="sell"><li><b>12 архетипов.</b> Узнай, какой герой ведёт тебя по жизни и какая у него Тень.</li><li><b>Стражи-страхи.</b> Провал, отвержение, самозванец, внутренний критик — и рабочие техники из КПТ, ACT, коучинга и других направлений.</li><li><b>8 финалов и разбор.</b> В конце игра покажет, где ты шёл к своей цели, а где — к чужой.</li></ul>
+ <ul class="sell"><li><b>12 архетипов.</b> Узнай, какой герой ведёт тебя по жизни и какая у него Тень. А можно сыграть и за саму Тень: пройти путь от злодея к цельному человеку.</li><li><b>Стражи-страхи.</b> Провал, отвержение, самозванец, внутренний критик — и рабочие техники из КПТ, ACT, коучинга и других направлений.</li><li><b>8 финалов и разбор.</b> В конце игра покажет, где ты шёл к своей цели, а где — к чужой.</li></ul>
  <p class="mut">Игру придумал практикующий КПТ-психолог Андрей Петрушин. Бесплатно, без регистрации, работает на телефоне, прогресс сохраняется.</p>
- <div class="btns">${sv?B('cont','Продолжить путь',`${esc(ARCH.find(a=>a.k===sv.arch).n[sv.g==='f'?1:0])}, глава ${sv.ch} из ${LAST}`):''}${B('start',sv?'Новый путь':'Начать свой путь — бесплатно','',sv?'alt':'')}</div>
- ${seen.length?`<p class="mt mut">Открытые финалы: ${seen.length} из 8</p><div class="ends">${seen.map(k=>`<span class="tag">${esc(ENDS[k].n)}</span>`).join('')}</div>`:''}</div></div>`);}
+ <div class="btns">${sv?B('cont','Продолжить путь',`${esc(svName(sv))}, глава ${sv.ch} из ${LAST}`):''}${B('start',sv?'Новый путь':'Начать свой путь — бесплатно','',sv?'alt':'')}</div>
+ ${seen.length?(()=>{const h=seen.filter(k=>!k.startsWith('sh:')),d=seen.filter(k=>k.startsWith('sh:')).map(k=>k.slice(3));return `<p class="mt mut">Открытые финалы героя: ${h.length} из 8${d.length?` · Тени: ${d.length} из 9`:''}</p><div class="ends">${h.map(k=>`<span class="tag">${esc(ENDS[k].n)}</span>`).join('')}${d.map(k=>`<span class="tag" style="background:var(--sh);color:#fff">${esc(ENDS_SH[k].n)}</span>`).join('')}</div>`})():''}</div></div>`);}
 H.cont=()=>{S=loadSave();if(!S)return title();metaStep();};
-H.start=()=>{goal('start');S=newState();pickArch();};
-function pickArch(){hud(false);view(`<h2>Кто отправляется в путь?</h2><p>Выбери архетип. У каждого свои сильные стороны, слабости, главный страх и своя Тень.</p>
- <div class="grid">${ARCH.map(a=>`<button class="pick" data-a="arch:${a.k}"><img src="img/h/${a.k}-m.webp" alt=""><b>${a.n[0]}</b><small>${esc(a.q)}</small></button>`).join('')}</div>`);}
-H.arch=k=>{S.arch=k;const a=A();view(`<h2>${esc(a.n[0])}: какой облик?</h2><p>${esc(a.q)}</p>
- <div class="grid" style="max-width:420px">${['m','f'].map(x=>`<button class="pick" data-a="gen:${x}"><img src="img/h/${k}-${x}.webp" alt=""><b>${a.n[x==='f'?1:0]}</b></button>`).join('')}</div>
+H.start=()=>{goal('start');const m=S&&S.mode;S=newState();if(m==='shadow')S.mode=m;pickArch();};
+const SH_ABOUT='Путь Тени: ты начинаешь злодеем — в броне, с тёмными приёмами, которые бьют сильно и ничего не стоят. Только каждый такой приём делает броню толще. Стражи — твои старые знакомые: из этих страхов ты когда-то и вырос(ла). А в Пещере тебя ждёт не Тень, а Свет — тот, кем ты был(а) до брони. Его нельзя победить, только впустить.';
+function pickArch(){hud(false);const sh=isSh();const im=sh?'s':'h';
+ view(`<h2>Кто отправляется в путь?</h2>
+ <div class="mode" role="group" aria-label="За кого играть">${['hero','shadow'].map(m=>`<button type="button" data-a="mode:${m}" class="${m==='shadow'?'shm':''}" aria-pressed="${S.mode===m}">${m==='hero'?'Играть за героя':'Играть за Тень'}</button>`).join('')}</div>
+ <p>${sh?esc(gt(SH_ABOUT)):'Выбери архетип. У каждого свои сильные стороны, слабости, главный страх и своя Тень.'}</p>
+ <div class="grid">${ARCH.map(a=>`<button class="pick" data-a="arch:${a.k}"><img src="img/${im}/${a.k}-m.webp" alt=""><b>${sh?a.sh[0]:a.n[0]}</b><small>${esc(sh?'Тень героя «'+a.n[0]+'»: '+a.shd:a.q)}</small></button>`).join('')}</div>`);}
+H.mode=m=>{if(m==='shadow'||m==='hero'){S.mode=m;pickArch();}};
+H.pick=()=>pickArch();
+H.arch=k=>{S.arch=k;const a=A();const sh=isSh();const im=sh?'s':'h';const nn=x=>(sh?a.sh:a.n)[x==='f'?1:0];
+ view(`<h2>${esc(nn('m'))}: какой облик?</h2><p>${esc(sh?'Тень героя «'+a.n[0]+'»: '+a.shd+'.':a.q)}</p>
+ <div class="grid" style="max-width:420px">${['m','f'].map(x=>`<button class="pick" data-a="gen:${x}"><img src="img/${im}/${k}-${x}.webp" alt=""><b>${esc(nn(x))}</b></button>`).join('')}</div>
  <div class="panel"><h3>Сильные стороны</h3>${a.s.map(s=>`<span class="tag s">${esc(s)}</span>`).join('')}
  <h3 class="mt">Слабости</h3>${a.w.map(w=>`<span class="tag w">${esc(WEAK[w].n)}</span>`).join('')}
  <h3 class="mt">Главный Страж</h3><p>${esc(GUARD[a.gd].n)}</p>
- <h3>Тень</h3><p><b>${esc(a.sh[0])}</b>: ${esc(a.shd)}</p></div>
- <div class="btns">${B('start','← Другой архетип','','alt')}</div>`);};
+ ${sh?`<h3>Свет внутри</h3><p><b>${esc(a.n[0])}</b>: ${esc(a.q)}</p><h3>На старте</h3><p>Броня 5, Смелость +2, Опора −2, два тёмных приёма в колоде.</p>`:`<h3>Тень</h3><p><b>${esc(a.sh[0])}</b>: ${esc(a.shd)}</p>`}</div>
+ <div class="btns">${B('pick','← Другой архетип','','alt')}</div>`);};
 H.gen=x=>{S.g=x;const a=A();S.str=a.s.slice();S.weak=a.w.slice();for(const k in a.st)S.sc[k]=clamp(S.sc[k]+a.st[k],0,10);
- S.hand=shuffle(START_POOL).slice(0,3);pickVals();};
+ S.hand=shuffle(START_POOL).slice(0,3);
+ if(isSh()){S.sc.sh=5;S.sc.br=clamp(S.sc.br+2,0,10);S.sc.sup=clamp(S.sc.sup-2,1,10);S.hand=S.hand.slice(0,2).concat(shuffle(DARK).slice(0,2));}
+ pickVals();};
 function pickVals(){const ks=Object.keys(VALUES);view(`<h2>Что для тебя важно?</h2><p>Выбери 3 ценности. Из них родится цель пути, а у каждой ценности по дороге будет своя маленькая история. Выбрано: ${S.vals.length} из 3.</p>
  <div class="grid">${ks.map(v=>`<button class="pick ${S.vals.includes(v)?'on':''}" data-a="val:${v}"><b>${v}</b></button>`).join('')}</div>
  <div class="btns">${B('goal','Дальше: цель','',S.vals.length===3?'':'alt',S.vals.length!==3)}</div>`);}
@@ -436,10 +481,10 @@ H.goalok=()=>{S.now=+$('#now').value;const a=A();
  if(S.vals.includes('Признание')&&S.weak.includes('opinion'))S.own-=1;
  view(`<h2>Что мешает?</h2>${scene('img/'+GUARD[a.gd].img+'.webp',GUARD[a.gd].n,por())}
  <div class="panel"><p>Ты уже догадываешься. Это <b>${esc(GUARD[a.gd].n)}</b>. ${esc(GUARD[a.gd].look)}</p><div class="say"><b>${esc(GUARD[a.gd].n)}:</b> ${esc(GUARD[a.gd].ph[0])}</div>
- <p>Он встретит тебя на Пороге, в главе 4, и ещё раз — когда будет хуже всего. А пока у тебя есть три карты техник:</p>
+ <p>Он встретит тебя на Пороге, в главе 4, и ещё раз — когда будет хуже всего.${isSh()?' Вы давно знакомы: именно из этого страха ты когда-то и вырос'+g('','ла')+'.':''} А пока у тебя есть ${isSh()?'карты техник и тёмные приёмы. Приёмы бьют сильно и бесплатно, но каждый раз Броня +1. Путь Тени — научиться обходиться без них':'три карты техник'}:</p>
  <div class="cards">${S.hand.map(c=>tcard(c)).join('')}</div>
  <div class="btns">${B('chap','Начать путь')}</div></div>`);};
-function tcard(k,on,best,dis){const c=CARDS[k];const lv=(S.use[k]||0)>=3;return `<button class="tc ${on?'on':''} ${best?'best':''}" data-a="card:${k}" ${dis?'disabled':''}><span class="sc">${cost(k)} Э</span><b>${esc(c.n)}${lv?' ★':''}</b><small>${esc(c.sc)} · ${esc(c.t)}</small><small>${c.b?'+'+(c.b+(lv?5:0))+'%':''}${c.fx?(c.b?' · ':'')+esc(c.fx):''}</small></button>`}
+function tcard(k,on,best,dis){const c=CARDS[k];const lv=(S.use[k]||0)>=3;return `<button class="tc ${on?'on':''} ${best?'best':''} ${c.dark?'dark':''}" data-a="card:${k}" ${dis?'disabled':''}><span class="sc">${cost(k)} Э</span><b>${esc(c.n)}${lv?' ★':''}</b><small>${esc(c.sc)} · ${esc(c.t)}</small><small>${c.b?'+'+(c.b+(lv?5:0))+'%':''}${c.fx?(c.b?' · ':'')+esc(shT(c.fx)):''}</small></button>`}
 
 /* ================= ГЛАВА ================= */
 H.chap=()=>{S.step='card';S.acts=0;S.pace=false;S.mentorBoost=false;S.chLog=[];S.g4=null;S._fake=null;S._qdid=false;S._talked={};
@@ -448,10 +493,10 @@ H.chap=()=>{S.step='card';S.acts=0;S.pace=false;S.mentorBoost=false;S.chLog=[];S
  save();metaStep();};
 function mapStep(){S.step='map';hud(true);const left=Object.keys(LOCS).filter(k=>!S.locs.includes(k));const opts=shuffle(left).slice(0,S.ch===7?2:3);
  view(`<h2>Карта мира: куда дальше?</h2><p>Впереди Испытания. Каждая земля проверяет по-своему. Выбери, куда идти в главе ${S.ch}.</p>
- <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${opts.map(k=>{const L=LOCS[k];return `<button class="pick" data-a="loc:${k}"><img src="img/l/${k}.webp" alt="" style="aspect-ratio:3/2"><b>${esc(L.n)}</b><small>Страж: ${esc(GUARD[L.g].n)}. Награда: ${esc(L.rwt)}</small></button>`}).join('')}</div>`);}
+ <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${opts.map(k=>{const L=LOCS[k];return `<button class="pick" data-a="loc:${k}"><img src="img/l/${k}.webp" alt="" style="aspect-ratio:3/2"><b>${esc(L.n)}</b><small>Страж: ${esc(GUARD[L.g].n)}. Награда: ${esc(shT(L.rwt))}</small></button>`}).join('')}</div>`);}
 H.loc=k=>{S.loc=k;S.locs.push(k);save();metaStep();};
 function metaStep(){hud(true);const cs=shuffle(META).slice(0,3);S._meta=cs;const c=CH[S.ch];
- const txt=c.map?LOCS[S.loc].t:gt(c.t);
+ const txt=c.map?LOCS[S.loc].t:gt((isSh()&&CH_SH[S.ch])||c.t);
  view(`${scene(chBg(),`Глава ${S.ch}. ${chName()}${c.pl?' · '+c.pl:''}`)}
  <div class="panel">${flush()}<p>${esc(txt)}</p>${S.ch===8?fallText():''}<h3>Карта-образ главы</h3><p class="mut">Вытяни карту, которая сейчас откликается.</p>
  <div class="btns">${cs.map((m,i)=>B('meta:'+i,esc(m.n),'','alt')).join('')}</div></div>`);}
@@ -469,7 +514,7 @@ function dayStart(){S.step='day';
  for(const k of ['fellow','cat','dreamer'])if(S.comp[k]==='on'&&S.ch>COMP[k].join&&(S.ch-COMP[k].join)%2===0)S.need[k]=S.ch;
  if(S.ch===5)S.trick=true;
  dayStep();}
-function compJoin(k){return {mentor:'У костра сидит старая черепаха в очках и пьёт чай. Это Наставник. Теперь он идёт с тобой, медленно, но верно.',fellow:'По дороге к тебе прибился енот с огромным рюкзаком. Это Попутчик. Говорит, ему в ту же сторону.',cat:'На камне сидит рыжий кот и смотрит так, будто ты ему должен(на). Кажется, он теперь с тобой.',dreamer:'На склоне белая зайчиха запускает воздушного змея. «Ты туда же? Я с тобой!» — и вот у тебя Мечтательница.'}[k]}
+function compJoin(k){if(isSh())return {mentor:'У костра сидит старая черепаха в очках. На твою броню смотрит без всякого страха: «Я видел много злодеев. Почти все начинали героями. Чаю?» Это Наставник. Теперь он идёт с тобой.',fellow:'За тобой увязался енот с огромным рюкзаком. Сначала держался на почтительном расстоянии, потом подошёл ближе. Это Попутчик. Говорит, ему в ту же сторону.',cat:'На камне сидит рыжий кот и смотрит на тебя без капли уважения. «Видал и пострашнее», — говорит его морда. Кажется, он теперь с тобой.',dreamer:'На склоне белая зайчиха запускает воздушного змея. «Ой, какая у тебя мрачная броня! Я с тобой, тебе явно нужен кто-то яркий» — и вот у тебя Мечтательница.'}[k];return {mentor:'У костра сидит старая черепаха в очках и пьёт чай. Это Наставник. Теперь он идёт с тобой, медленно, но верно.',fellow:'По дороге к тебе прибился енот с огромным рюкзаком. Это Попутчик. Говорит, ему в ту же сторону.',cat:'На камне сидит рыжий кот и смотрит так, будто ты ему должен(на). Кажется, он теперь с тобой.',dreamer:'На склоне белая зайчиха запускает воздушного змея. «Ты туда же? Я с тобой!» — и вот у тебя Мечтательница.'}[k]}
 function qStep(){/* доступный шаг квеста */const out=[];for(const v of S.vals){const i=S.q[v]||0;if(i<3&&S.ch>=QWIN[i])out.push([v,i])}return out}
 function dayStep(){if(dead())return;const acts=[];const full=S.acts>=3;
  acts.push(B('rest','Отдохнуть','Энергия +2','alt',full));
@@ -491,7 +536,7 @@ function hasFake(){return S.ch===2||S.ch===10||(CH[S.ch].map&&LOCS[S.loc].fake)}
 function fake(){if(!hasFake())return'';if(!S._fake){S._fake=(S.vals.includes('Признание')&&S.loc==='fair')?FALSE[0]:R(FALSE)}
  const see=S.sc.cl>=5||S.comp.cat==='on';return B('road:false',esc(S._fake[0]),see?(S.comp.cat==='on'&&S.sc.cl<5?'Кот фыркает: «'+esc(S._fake[1])+'»':'Надпись проступает: «'+esc(S._fake[1])+'»'):'короче и ярче','alt');}
 H.rest=()=>{S.acts++;S.rests++;add({en:2});dayStep();};
-H.train=()=>{S.acts++;add({en:-1});if(S.hand.length<6){const pool=Object.keys(CARDS).filter(k=>!S.hand.includes(k));const k=R(pool);S.hand.push(k);toast('Новая карта: '+CARDS[k].n)}else add({br:1});dayStep();};
+H.train=()=>{S.acts++;add({en:-1});if(S.hand.length<6){const pool=LIGHTC.filter(k=>!S.hand.includes(k));const k=R(pool);S.hand.push(k);toast('Новая карта: '+CARDS[k].n)}else add({br:1});dayStep();};
 H.talk=k=>{S.acts++;S._talked[k]=1;add({en:-1});
  if(k==='mentor'){add({cl:1});S.mentorBoost=true}else if(k==='fellow')add({sup:1});else if(k==='cat')add({cl:1});else add({br:1});
  const b=S.beat[k]||0;if(b>=3){toast(COMP[k].n+': '+R(['«Идём, идём»','«Я рядом»','«Не отвлекайся»']));return dayStep()}
@@ -528,7 +573,7 @@ function guardKey(){if(S.g4)return S.g4;const a=A();
  else if(S.ch===11){const w=Object.entries(S.fails).sort((x,y)=>y[1]-x[1])[0];S.g4=w?w[0]:R(['fail','reject','impostor','unknown','critic'])}
  else{const pool=['fail','reject','impostor','unknown','critic'].filter(k=>k!==a.gd);S.g4=R(pool);}
  return S.g4;}
-function gName(k){return k==='shadow'?'Тень: '+shn():GUARD[k].n}
+function gName(k){return k==='shadow'?(isSh()?'Свет: ':'Тень: ')+shn():GUARD[k].n}
 function gImg(k){return k==='shadow'?spor():'img/'+GUARD[k].img+'.webp'}
 function diff(){const k=guardKey();let d=CH[S.ch].d;if(k==='shadow'&&S.sc.sh>=8)d++;return d}
 function resolve(){return CH[S.ch].R||2}
@@ -540,7 +585,7 @@ function councilStep(){S.step='council';const k=guardKey();hud(true);
  <div class="say"><b>Бунтарь:</b> «Вперёд, без раздумий! Техники для слабаков!»</div>
  <div class="say"><b>Мудрец:</b> «Что здесь важно для тебя? Подумай, а потом иди. Можно чаю».</div>
  <h3 class="mt">Кого послушать?</h3><div class="btns">
- ${B('voice:critic','Критика','+10% к шансу, Энергия −1, Ясность −1','alt')}${B('voice:child','Ребёнка','обойти без встречи: Тень +1, Смелость −1','alt')}
+ ${B('voice:critic','Критика','+10% к шансу, Энергия −1, Ясность −1','alt')}${B('voice:child','Ребёнка',shT('обойти без встречи: Тень +1, Смелость −1'),'alt')}
  ${B('voice:rebel','Бунтаря','+15%, но без техник; провал раунда: Энергия −2','alt')}${B('voice:sage','Мудреца','Ясность +1, подскажет лучшую карту','alt')}</div></div>`);}
 H.voice=v=>{S.voices.push(v);S.voice=v;const n=S.voices.length;
  if(n>=3&&S.voices.slice(-3).every(x=>x===v))toast('Этот голос стал громче остальных. Привычка?');
@@ -568,9 +613,10 @@ function chance(sel){const k=guardKey(),G=GUARD[k];const base=55+5*(S.sc.br-diff
  return{p:clamp(Math.round(p),10,95),parts}}
 function guardStep(){S.step='guard';const k=guardKey(),G=GUARD[k];hud(true);
  const sel=S._sel;const c=chance(sel);const hint=(S.voice==='sage'||S._used.includes('observer'));const noCards=S.voice==='rebel';
- const maxR=resolve()+1;const phrase=k==='shadow'?G.ph[Math.min(S._round-1,3)].replace('права',g('прав','права')).replace('хорошим',g('хорошим','хорошей')).replace('сдался',g('сдался','сдалась')):G.ph[Math.min(S._round-1,3)];
+ const maxR=resolve()+1;const phrase=k==='shadow'&&isSh()?gt(G.ph[Math.min(S._round-1,3)]):k==='shadow'?G.ph[Math.min(S._round-1,3)].replace('права',g('прав','права')).replace('хорошим',g('хорошим','хорошей')).replace('сдался',g('сдался','сдалась')):G.ph[Math.min(S._round-1,3)];
  view(`${scene(k==='shadow'?'img/bg/ch6.webp':gImg(k),gName(k),por(),k==='shadow'?spor():null)}<div class="panel">${flush()}
- <p>${S._round===1?esc(G.look)+(k==='shadow'?' '+esc(shn())+': '+esc(A().shd)+'.':''):''}</p>
+ <p>${S._round===1?esc(gt(G.look))+(k==='shadow'?' '+esc(shn())+': '+esc(isSh()?'тот, кем ты был'+g('','а')+' до брони.':A().shd+'.'):''):''}</p>
+ ${S._round===1&&isSh()&&k!=='shadow'?`<div class="say"><b>${esc(GUARD[k].n)}</b> (узнаёт тебя): «О, ${g('старый друг','старая подруга')}! Сколько лет ты меня кормил${g('','а')}… А теперь, значит, против меня?»</div>`:''}
  <p><b>Раунд ${S._round} из ${maxR}.</b> Решимость Стража: ${'●'.repeat(S._R)}${'○'.repeat(resolve()-S._R)} — сбей её до нуля.</p>
  <div class="say"><b>${esc(gName(k))}:</b> ${esc(phrase)}</div>
  ${S.ch===5&&S.trick&&!S._trickUsed&&S._round===1?`<div class="say"><b>Трикстер</b> (выскакивает из-за пня): «Есть короткая дорожка в обход. Никто не узнает. Ну, почти никто»</div>`:''}
@@ -585,6 +631,7 @@ H.roll=()=>{const k=guardKey(),G=GUARD[k],sel=S._sel,c=chance(sel);
  const ok=Math.random()*100<c.p;let line='';
  if(sel){line=`<div class="say"><b>${esc(nm())}:</b> ${esc(gt(R(CARDS[sel].l)))}</div>`;
   if(sel==='diary'||sel==='scale')add({cl:1});if(sel==='accept')add({sh:-1});if(sel==='valstep')add({own:1});if(sel==='exposure')S.expo[k]=(S.expo[k]||0)+10;
+  if(CARDS[sel].dark){S.dark=(S.dark||0)+1;add({sh:1});if(sel==='deval')add({cl:-1});if(sel==='blame')add({sup:-1});if(sel==='mask')add({en:-1});}
   if(sel==='wheel'){const lo=['en','br','cl','sup'].sort((a,b)=>S.sc[a]-S.sc[b])[0];add({[lo]:1})}if(sel==='grow')S._grow=true;
   if(ok&&sel==='exper')add({br:1});if(!ok&&sel==='compassion')add({en:1});}
  const react=ok?(sel&&G.best.includes(sel)?'Страж заметно теряется. Кажется, ты попал'+g('','а')+' в самую точку.':'Страж отступает на шаг.'):(sel&&G.bad.includes(sel)?'Страж хохочет: это на него не действует.':'Страж давит сильнее.');
@@ -601,14 +648,14 @@ H.nextround=()=>guardStep();
 function guardWin(sel,html){const k=guardKey();S.log.push({ch:S.ch,g:k,res:'ok',cards:S._used.slice(),voice:S.voice,hadBest:bestIn()});
  add({br:1});S.passed[S.ch]=true;if(S.ch===10)S.reached=true;
  if(k==='shadow'&&(S._used.includes('accept')||S._used.includes('compassion')))S.acceptShadow=true;S.chLog.push('Пройден: '+gName(k));
- if(CH[S.ch].map){add(LOCS[S.loc].rw);toast('Награда земли: '+LOCS[S.loc].rwt)}
+ if(CH[S.ch].map){add(LOCS[S.loc].rw);toast('Награда земли: '+shT(LOCS[S.loc].rwt))}
  view(`${scene(k==='shadow'?spor():gImg(k),'Получилось!',por())}<div class="panel">${html}<h2>Получилось</h2>
- <p>${k==='shadow'?esc(shn())+' больше не прячется. Стоит рядом и молчит, но уже не враждебно.':esc(gName(k))+' отступает. Не исчезает, просто пропускает тебя. Страхи редко исчезают, зато часто отходят в сторону.'}</p>${flush()}
+ <p>${k==='shadow'?(isSh()?esc(shn())+' больше не по ту сторону зеркала. Стоит рядом. Оказывается, вы неплохо смотритесь вместе.':esc(shn())+' больше не прячется. Стоит рядом и молчит, но уже не враждебно.'):esc(gName(k))+' отступает. Не исчезает, просто пропускает тебя. Страхи редко исчезают, зато часто отходят в сторону.'}</p>${flush()}
  <div class="btns">${B('night','Дальше')}</div></div>`);}
 function guardLose(html){const k=guardKey();S.fails[k]=(S.fails[k]||0)+1;add({sh:1});
  S.log.push({ch:S.ch,g:k,res:'fail',cards:S._used.slice(),voice:S.voice,hadBest:bestIn()});
  view(`${scene(gImg(k),'Не вышло',por())}<div class="panel">${html}<h2>Не вышло</h2><p>${esc(gName(k))} оказался сильнее. Пока. Это не конец пути, это просто неприятный эпизод.</p>${flush()}
- <div class="btns">${B('retry','Попробовать снова','Энергия −1, раунды заново','',S.sc.en<2)}${B('bypass','Обойти','Смелость −1, Тень +1','alt')}</div></div>`);}
+ <div class="btns">${B('retry','Попробовать снова','Энергия −1, раунды заново','',S.sc.en<2)}${B('bypass','Обойти',shT('Смелость −1, Тень +1'),'alt')}</div></div>`);}
 H.retry=()=>{add({en:-1},false);if(dead())return;S._round=1;S._R=Math.max(1,S._R);S._sel=null;guardStep();};
 H.bypass=()=>{add({br:-1,sh:1});S.chLog.push('Обход: '+gName(guardKey()));if(dead())return;nightStep();};
 H.night=()=>nightStep();
@@ -616,8 +663,8 @@ H.night=()=>nightStep();
 /* ================= НОЧЬ И ПРИВАЛ ================= */
 function nightStep(){S.step='night';const bad=S.sc.sh>=5;hud(true);
  if(bad){S._dream=null;view(`${scene(chBg(),'Ночь',null,spor())}<div class="panel">${flush()}
- <p>Снится кошмар: лабиринт, а в конце каждого коридора стоит ${esc(shn())} и ждёт. Шаги всё ближе.</p>
- <div class="btns">${B('dream:look','Посмотреть в лицо','Тень −1, Смелость +1')}${B('dream:wake','Проснуться',S.ins.includes('feel')?'просто проснуться':'Энергия −1','alt')}</div></div>`);return}
+ <p>${isSh()?`Снится сон без чудовищ: лабиринт, а в конце каждого коридора стоит ${esc(shn())} и протягивает тебе руку. Почему-то это страшнее любого кошмара.`:`Снится кошмар: лабиринт, а в конце каждого коридора стоит ${esc(shn())} и ждёт. Шаги всё ближе.`}</p>
+ <div class="btns">${B('dream:look',isSh()?'Взять за руку':'Посмотреть в лицо',shT('Тень −1, Смелость +1'))}${B('dream:wake','Проснуться',S.ins.includes('feel')?'просто проснуться':'Энергия −1','alt')}</div></div>`);return}
  const pool=DREAMS.map((d,i)=>i).filter(i=>!S.dreams.includes(i));const di=R(pool.length?pool:DREAMS.map((d,i)=>i));S.dreams.push(di);S._dream=di;const D=DREAMS[di];
  view(`${scene(chBg(),'Ночь')}<div class="panel">${flush()}<p class="mut">Спокойный сон: Энергия +1.</p><p>${esc(gt(D.t))}</p>
  <div class="btns">${B('dream:a',esc(D.a[0]),fx2t(D.a[1]),'alt')}${B('dream:b',esc(D.b[0]),fx2t(D.b[1])||'просто сон','alt')}</div></div>`);}
@@ -625,43 +672,46 @@ H.dream=w=>{if(S._dream==null){if(w==='look')add({sh:-1,br:1});else if(!S.ins.in
  if(dead())return;restStep();};
 function restStep(){S.step='rest';S.rests++;hud(true);const opts=shuffle(INSIGHTS.filter(i=>!S.ins.includes(i.k))).slice(0,3);S._ins=opts;
  const k=guardKey();S._fg=S.passed[S.ch]?S.weak.filter(w=>WEAK[w].vs.includes(k)):[];
- S._rw=(S.passed[S.ch]||S.ch===3)&&S.hand.length<6?shuffle(Object.keys(CARDS).filter(x=>!S.hand.includes(x))).slice(0,2):[];
+ S._rw=(S.passed[S.ch]||S.ch===3)&&S.hand.length<6?shuffle(LIGHTC.filter(x=>!S.hand.includes(x))).slice(0,2):[];
  if(!opts.length)return rest2();
  view(`${scene(chBg(),'Привал',por())}<div class="panel">${flush()}
- <h3>Что ты понял${g('','а')} в этой главе?</h3><div class="btns" style="flex-direction:column;align-items:flex-start">${opts.map((o,i)=>B('ins:'+i,esc(o.n),esc(o.t),'alt')).join('')}</div>
+ <h3>Что ты понял${g('','а')} в этой главе?</h3><div class="btns" style="flex-direction:column;align-items:flex-start">${opts.map((o,i)=>B('ins:'+i,esc(insN(o)),esc(shT(o.t)),'alt')).join('')}</div>
  <div class="log">${S.chLog.map(esc).join(' · ')}</div></div>`);}
-H.ins=i=>{const o=S._ins[+i];S.ins.push(o.k);toast('Инсайт: '+o.n);
+H.ins=i=>{const o=S._ins[+i];S.ins.push(o.k);toast('Инсайт: '+insN(o));
  if(o.k==='support')add({sup:2});if(o.k==='own')add({cl:2});if(o.k==='step')add({br:1});if(o.k==='shadow')add({sh:-2});if(o.k==='small')add({en:2});rest2();};
 function rest2(){const items=[];
  if(S._fg.length)items.push(`<h3>Переплавка</h3><p>Ты прош${g('ёл','ла')} Стража вопреки слабости. Её можно переплавить в силу.</p><div class="btns">${S._fg.map(w=>B('forge:'+w,esc(WEAK[w].n)+' → '+esc(WEAK[w].f),'','alt')).join('')}</div>`);
- if(S._rw.length)items.push(`<h3>${S.ch===3?'Наставник протягивает две карты':'Новая карта в награду'}</h3><div class="cards">${S._rw.map(x=>`<button class="tc" data-a="reward:${x}"><b>${esc(CARDS[x].n)}</b><small>${esc(CARDS[x].sc)} · ${esc(CARDS[x].t)}</small><small>${CARDS[x].b?'+'+CARDS[x].b+'%':''} ${esc(CARDS[x].fx)}</small></button>`).join('')}</div>`);
+ if(S._rw.length)items.push(`<h3>${S.ch===3?'Наставник протягивает две карты':'Новая карта в награду'}</h3><div class="cards">${S._rw.map(x=>`<button class="tc" data-a="reward:${x}"><b>${esc(CARDS[x].n)}</b><small>${esc(CARDS[x].sc)} · ${esc(CARDS[x].t)}</small><small>${CARDS[x].b?'+'+CARDS[x].b+'%':''} ${esc(shT(CARDS[x].fx))}</small></button>`).join('')}</div>`);
  if((S.ch===3||S.ch===7||S.ch===10||S._grow)&&!S['ref'+S.ch])items.push(`<h3>Уточнить цель?</h3><p>Сейчас: «${esc(S.goal)}».</p><div class="btns">${B('refine','Уточнить','Ясность +1'+(S.vals.includes(S.goalV)?', Своё +1':''),'alt')}</div>`);
  if((S.ch>=5&&S.ch<=9)&&!S.sold&&S.weak.length&&!S._sellOff)items.push(`<h3>Трикстер шепчет</h3><p>«Продай мне слабость. Прямо сейчас станешь смелее. Подвоха нет. Ну, маленький.»</p><div class="btns">${S.weak.map(w=>B('sell:'+w,'Продать: '+esc(WEAK[w].n),'Смелость +1, но переплавить её уже не выйдет','alt')).join('')}</div>`);
  if((S.ch===4||S.ch===8)&&!S.adShown&&S.fails[A().gd]){S.adShown=true;const L=LINKS.tg;items.push(`<h3>Совет Наставника</h3><p>«Со страхами удобнее работать не только в игре. Загляни сюда, там упражнения на каждый день».</p><a class="ad" data-ym="${L.u.includes('t.me')?'telegram':L.u.includes('litres')?'litres':'site'}" href="${L.u}" target="_blank" rel="noopener"><b>${esc(L.t)}</b>${esc(L.d)}</a>`)}
+ if(isSh()&&!S._dropOff){const dk=S.hand.filter(x=>CARDS[x].dark);if(dk.length)items.push(`<h3>Сложить оружие?</h3><p>Тёмные приёмы работают, в этом их коварство. Можно отказаться от одного: бить станет нечем, зато броня станет легче.</p><div class="btns">${dk.map(x=>B('drop:'+x,'Отказаться: '+esc(CARDS[x].n),'Броня −1, Ясность +1','alt')).join('')}</div>`)}
  S._grow=false;S._sellOff=true;
  view(`${scene(chBg(),'Привал',por())}<div class="panel">${flush()}${items.join('')||'<p>Тихий вечер. Можно просто посидеть.</p>'}
  <div class="btns mt">${B('next',S.ch<LAST?'В путь: глава '+(S.ch+1):'К финалу')}</div></div>`);}
+H.drop=x=>{S.hand=S.hand.filter(c=>c!==x);S._dropOff=true;S.dropped=(S.dropped||0)+1;add({sh:-1,cl:1});toast('Приём «'+CARDS[x].n+'» остался на обочине');rest2();};
 H.forge=w=>{S.weak=S.weak.filter(x=>x!==w);S.forged.push(w);S._fg=[];toast(WEAK[w].n+' → '+WEAK[w].f);rest2();};
 H.reward=x=>{if(S.hand.length<6)S.hand.push(x);S._rw=[];toast('Новая карта: '+CARDS[x].n);rest2();};
 H.refine=()=>{S['ref'+S.ch]=1;S.refined++;add({cl:1});if(S.vals.includes(S.goalV))add({own:1});rest2();};
 H.sell=w=>{S.weak=S.weak.filter(x=>x!==w);S.sold=true;add({br:1});toast('Сделка заключена. Трикстер хихикает');rest2();};
-H.next=()=>{if(S.ch>=LAST)return finale();S.ch++;S.loc=CH[S.ch].map?null:S.loc;S._sellOff=false;H.chap();};
+H.next=()=>{if(S.ch>=LAST)return finale();S.ch++;S.loc=CH[S.ch].map?null:S.loc;S._sellOff=false;S._dropOff=false;H.chap();};
 
 /* ================= ФИНАЛ ================= */
 function finale(){const own=S.own;let e;const helpedAll=S.helped>=2||S.qdone.includes('Польза людям')||S.qdone.includes('Забота');
- if(S.reached&&own>=6&&S.sc.sup>=8&&S.sc.sh<=2&&helpedAll&&Object.values(S.comp).some(v=>v!=="left"))e='guide';
+ if(isSh()&&S.sc.sh>=8)e='tyrant';
+ else if(S.reached&&own>=6&&S.sc.sup>=8&&S.sc.sh<=2&&helpedAll&&Object.values(S.comp).some(v=>v!=="left"))e='guide';
  else if(S.acceptShadow&&S.sc.sh<=3&&!S.sold)e='shadow';
  else if(S.reached&&own>=3)e='own';
  else if(S.refined>0&&S.leftFalse&&S.sc.cl>=7)e='other';
  else if(S.reached&&own<=0)e='alien';
  else e='path';ending(e);}
-function ending(e){const E=ENDS[e];goal('finale',{end:e});hud(false);
- try{const s=endsSeen();if(!s.includes(e)){s.push(e);localStorage.setItem('hero-path-ends',JSON.stringify(s))}}catch(x){}
+function ending(e){const E=isSh()?ENDS_SH[e]:ENDS[e];goal('finale',{end:endsKey(e)});hud(false);
+ try{const s=endsSeen();if(!s.includes(endsKey(e))){s.push(endsKey(e));localStorage.setItem('hero-path-ends',JSON.stringify(s))}}catch(x){}
  try{localStorage.removeItem('hero-path-save')}catch(x){}
- const img=e==='shadow'?spor():por();const bg=e==='comfort'?'bg/ch2':e==='burn'?'l/swamp':S.reached?'bg/ch7':'bg/ch8';
+ const img=e==='shadow'&&!isSh()?spor():por();const bg=e==='comfort'?'bg/ch2':e==='burn'?'l/swamp':S.reached?'bg/ch7':'bg/ch8';
  const tips=debrief();const ads=pickAds();
  const cs=Object.keys(S.comp);
- view(`${scene('img/'+bg+'.webp','Финал: '+E.n,img,e==='shadow'?por():null)}<div class="panel">
+ view(`${scene('img/'+bg+'.webp','Финал: '+E.n,img,e==='shadow'?(isSh()?spor():por()):null)}<div class="panel">
  <h2>${esc(E.n)}</h2><p>${esc(gt(E.t))}</p>
  <p class="mut">Глава ${S.ch} из ${LAST}. Цель была: «${esc(S.goal||'—')}». Ценности: ${S.vals.map(esc).join(', ')}. Своё/Чужое: ${S.own>0?'+':''}${S.own}.</p>
  ${S.locs.length?`<p>Маршрут: ${S.locs.map(k=>`<span class="tag">${esc(LOCS[k].n)}</span>`).join('')}</p>`:''}
@@ -686,16 +736,20 @@ function debrief(){const t=[];const L=S.log;
  const left=Object.keys(S.comp).filter(k=>S.comp[k]==='left');if(left.length)t.push(`${left.map(k=>COMP[k].n).join(' и ')} ушли, потому что их не поддержали вовремя. Опора — это отношения в обе стороны.`);
  if(S.sc.en<=3)t.push('Энергии к концу почти не осталось. Привалы и отдых — не слабость, а часть маршрута.');
  const worst=Object.entries(S.fails).sort((a,b)=>b[1]-a[1])[0];if(worst)t.push(`Больше всего мешал «${esc(gName(worst[0]))}» (провалов: ${worst[1]}). Лучшие техники против него: ${GUARD[worst[0]].best.map(c=>esc(CARDS[c].n)).join(', ')}.`);
+ if(isSh()){if(S.dark)t.push(`Тёмные приёмы ты применял${g('','а')} ${S.dark} ${pl(S.dark)}. Они работают — в этом и ловушка: страх отступает, а броня каждый раз становится толще.`);
+  if(S.dropped)t.push(`От тёмных приёмов ты отказал${g('ся','ась')} ${S.dropped} ${pl(S.dropped)}. Это и есть путь Тени: не стать хорошей, а перестать нуждаться в броне.`);
+  if(S.sc.sh>=6)t.push(`Броня к финалу: ${S.sc.sh} из 10. Защита нужна, пока опасно. Вопрос, опасно ли до сих пор.`);}
  if(!t.length)t.push('Чистый путь: техники по адресу, голоса в балансе. Можно попробовать другой архетип.');
  return t.slice(0,6);}
 function pickAds(){const gd=A().gd;const o=[LINKS.tg];o.push(['fail','impostor','critic'].includes(gd)?LINKS.books:LINKS.cons);o.push(S.sc.sh>=5||S.fails[gd]>=2?LINKS.help:o[1]===LINKS.books?LINKS.cons:LINKS.books);o.push(LINKS.sup);return [...new Set(o)];}
 
 window.__hp={get S(){return S},H};
-/* вход с лендинга: play.html#go — сразу к выбору героя, #go=seeker-f — сразу за этого героя (к выбору ценностей), #continue — продолжить сохранённый путь */
+/* вход с лендинга: play.html#go — сразу к выбору героя, #go=seeker-f — сразу за этого героя (к выбору ценностей), #go=seeker-f-sh — за его Тень, #go=shadow — выбор Тени, #continue — продолжить сохранённый путь */
 (function(){const h=location.hash;if(/^#(go|continue)/.test(h))history.replaceState(null,'',location.pathname);
  if(h==='#continue'&&loadSave())return H.cont();
- const m=h.match(/^#go=([a-z]+)(?:-([mf]))?$/);
- if(m&&ARCH.some(a=>a.k===m[1])){goal('start');S=newState();H.arch(m[1]);if(m[2])H.gen(m[2]);return;}
+ const m=h.match(/^#go=([a-z]+)(?:-([mf]))?(-sh)?$/);
+ if(m&&ARCH.some(a=>a.k===m[1])){S=newState();if(m[3])S.mode='shadow';goal('start',{mode:S.mode});H.arch(m[1]);if(m[2])H.gen(m[2]);return;}
+ if(h==='#go=shadow'){S=newState();S.mode='shadow';goal('start',{mode:'shadow'});return pickArch();}
  if(h==='#go'&&!loadSave())return H.start();title();})();
 }
 </script>
