@@ -587,12 +587,28 @@ const ENDS_SH={
  tyrant:{n:'Тёмный властелин',t:'Ты шёл(шла) к цели напролом, и броня стала такой толстой, что сквозь неё ничего не проходит: ни страх, ни люди, ни то, ради чего ты вышел(ла) из дома. Ты на вершине своей башни, в одиночестве. Очень надёжно. Очень тихо.'}
 };
 const LINKS={
- tg:{t:'Полезности для себя',d:'Telegram-канал психолога: техники, которые можно делать самому',u:'https://t.me/mnogopolzipsy'},
+ tg:{t:'Канал «Ищем смысл»',d:'Telegram-канал автора игры: психология, жизнь и поиск смысла простым языком',u:'https://t.me/vot_i_ja_tak_dumau'},
  cons:{t:'Консультация психолога',d:'Когда свой Страж слишком большой, чтобы идти одному',u:'https://andreycbt.ru'},
  help:{t:'Психологическая помощь',d:'Telegram: записаться к психологу',u:'https://t.me/psypomog'},
  books:{t:'Книги автора на ЛитРес',d:'Про страхи, мысли и техники КПТ — простым языком',u:'https://www.litres.ru/author/andrey-petrushin-33612397/'},
  sup:{t:'Супервизия для психологов',d:'Если вы сами психолог и узнали в игре своих клиентов',u:'https://t.me/CBTSupervision'}
 };
+/* Книги автора на ЛитРес: под Стража, который мешал больше всего, и к картам ТПН. Не больше одной ссылки на экран, в бою — никогда */
+const BOOKS={
+ tpn:{t:'Книга «Техники россыпью»',d:'«Человек эпохи неопределённости», том III: все техники ТПН из колоды и ещё много других',u:'https://www.litres.ru/book/raznoe/terapiia-priniatiia-neopredelennosti-tom-iii-tekhniki-rossyp-iu-74408127/'},
+ fail:{t:'Книга «Парадоксы мотивации»',d:'Почему мы откладываем то, что важно, и как сдвинуться с места, когда страшно провалиться',u:'https://www.litres.ru/book/andrey-petrushin-33612397/paradoksy-motivatsii-pochemu-my-otkladyvaem-to-chto-vazhn-74641184/'},
+ reject:{t:'Книга «Свобода быть собой»',d:'Как перестать подстраиваться под других из страха, что отвергнут',u:'https://www.litres.ru/book/andrey-petrushin-336/svoboda-byt-soboy-kognitivno-povedencheskaya-terapiya-72694699/'},
+ impostor:{t:'Книга «Практикум по КПТ самооценки»',d:'Для тех, кому всё время кажется, что их вот-вот разоблачат',u:'https://www.litres.ru/book/andrey-petrushin-336/praktikum-po-kognitivno-povedencheskoy-terapii-samooc-73065148/'},
+ unknown:{t:'Книга «Терапия принятия неопределённости»',d:'Как жить и действовать, когда впереди туман и гарантий нет',u:'https://www.litres.ru/book/andrey-petrushin-336/terapiya-prinyatiya-neopredelennosti-sila-gibkogo-uma-73373627/'},
+ critic:{t:'Книга «Уволь своего критика»',d:'Как говорить с внутренним Критиком и перестать работать на него',u:'https://www.litres.ru/book/andrey-petrushin-33612397/uvol-svoego-kritika-kognitivno-povedencheskaia-terapiia-s-74613063/'},
+ shadow:{t:'Книга «Парадоксы эмоций»',d:'Скрытая логика чувств, которые мы привыкли прятать в Тень',u:'https://www.litres.ru/book/andrey-petrushin-33612397/paradoksy-emotsii-skrytaia-logika-nashikh-chuvstv-74671988/'},
+ any:{t:'Книга «Перестань себя накручивать»',d:'КПТ тревоги и стресса простым языком',u:'https://www.litres.ru/book/andrey-petrushin-33612397/perestan-sebia-nakruchivat-kognitivno-povedencheskaia-ter-74573033/'}
+};
+const ymOf=u=>u.includes('t.me')?'telegram':u.includes('litres')?'litres':'site';
+const adA=L=>`<a class="ad" data-ym="${ymOf(L.u)}" href="${L.u}" target="_blank" rel="noopener"><b>${esc(L.t)}</b>${esc(L.d)}</a>`;
+/* Страж, который мешал больше всего в этой партии: больше всего провалов, иначе главный Страж героя */
+function worstGuard(){const f=(S&&S.fails)||{};let k=null,m=0;for(const g in f)if(f[g]>m){m=f[g];k=g}if(k&&k.startsWith('shadow'))k='shadow';return k||(S&&S.arch?A().gd:null)}
+const bookFor=g=>BOOKS[g]||BOOKS.any;
 const SC=[['en','Энергия','#f0a020','Эн'],['br','Смелость','#e2384d','См'],['cl','Ясность','#2b7fd9','Яс'],['sup','Опора','#2fa36b','Оп'],['sh','Тень','#6b3fa0','Тень']];
 /* Путь Тени: шкала «Тень» превращается в «Броню» — сколько защиты между тобой и миром */
 const isSh=()=>!!(S&&S.mode==='shadow');
@@ -681,10 +697,10 @@ function dailyStep(){hud(false);const T=dailyToday();let d=dailyGet();const fres
  const achs=fresh?achCheck():[];
  const st=d.streak,c=CARDS[T.card];
  view(`<h2>Притча дня</h2><p class="mut">${new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}${st>1?` · 🔥 ${st} ${dni(st)} подряд`:''}</p>
- ${parBox(T.par.t)}${T.par.m?`<div class="moral"><p class="tl">Вывод</p><p>${esc(gt(T.par.m))}</p></div>`:''}
+ ${parBox(T.par.t)}${T.par.m?`<div class="moral"><p class="tl">Вывод</p><p>${esc(gt(T.par.m))}</p></div>`:''}${c.sc!=='ТПН'?`<p class="mut">Больше таких историй и мыслей — в канале автора <a href="${LINKS.tg.u}" target="_blank" rel="noopener" data-ym="telegram">«Ищем смысл»</a>.</p>`:''}
  <h2 class="mt">Карта дня</h2><p class="mut">Техника, которую стоит попробовать сегодня, хотя бы один раз.</p>
  <div class="dcard${fresh?' flip':''}"><span class="sch">${esc(c.sc)}</span><b>${esc(c.n)}</b><span>${esc(gt(c.t))}</span></div>
- ${cardInfo(T.card).replace('похожий на этого Стража, попробуй ответить ему так же','который пугает или ругает, попробуй ответить ему этой техникой')}
+ ${cardInfo(T.card,true).replace('похожий на этого Стража, попробуй ответить ему так же','который пугает или ругает, попробуй ответить ему этой техникой')}
  <div class="panel"><p><b>Бонус сегодня:</b> ${dailyBonusText(st)}. ${fresh&&st===1&&(d.days||0)>1?'Серия началась заново — ничего, главное, что ты вернул'+g('ся','ась')+'.':''}</p>
  <p class="mut">Лучшая серия: ${d.best} ${dni(d.best)}. Притча и карта обновляются в полночь.</p></div>
  ${achNewBlock(achs)}
@@ -736,7 +752,7 @@ function collStep(tab){hud(false);if(tab)COLL_TAB=tab;const st=collStats(),c=st.
  <div class="qtabs ctabs" role="group" aria-label="Разделы">${tabs.map(t=>`<button type="button" data-a="coll:${t[0]}" aria-pressed="${COLL_TAB===t[0]}">${t[1]}</button>`).join('')}</div>
  ${body}<div class="btns mt">${B('start','Новый путь')}${B('home','На главную','','alt')}</div>`);}
 H.coll=t=>collStep(t);
-H.collc=k=>{const el=document.getElementById('collinfo');if(!el||!CARDS[k])return;el.className='csheet';el.innerHTML=`<button class="cx" data-a="collx" aria-label="Закрыть">✕</button>`+cardInfo(k).replace(/<p><b>В жизни:[\s\S]*?<\/p>/,'')};
+H.collc=k=>{const el=document.getElementById('collinfo');if(!el||!CARDS[k])return;el.className='csheet';el.innerHTML=`<button class="cx" data-a="collx" aria-label="Закрыть">✕</button>`+cardInfo(k,true).replace(/<p><b>В жизни:[\s\S]*?<\/p>/,'')};
 H.collx=()=>{const el=document.getElementById('collinfo');if(el){el.className='';el.innerHTML=''}};
 /* ================= ДОСТИЖЕНИЯ =================
    Хранятся в localStorage 'hero-path-ach' (массив ключей). Проверяются в финале партии и при открытии притчи дня. */
@@ -904,14 +920,14 @@ function diaryLines(e){const E=isSh()?ENDS_SH[e]:ENDS[e];const L=[];const date=n
  return L}
 function diaryText(L){return L.map(x=>[x.h,x.m,x.c?'\n'+x.c.toUpperCase():null,x.p,...(x.n||[]).map(t=>'• '+t)].filter(Boolean).join('\n')).join('\n')}
 function diaryHTML(L){return L.map(x=>(x.h?`<h2>${esc(x.h)}</h2>`:'')+(x.m?`<p class="mut">${esc(x.m)}</p>`:'')+(x.c?`<h3 class="mt">${esc(x.c)}</h3>`:'')+(x.p?`<p>${esc(x.p)}</p>`:'')+(x.n&&x.n.length?`<ul>${x.n.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'')).join('')}
-function diaryStore(e){try{const L=diaryLines(e);const d=JSON.parse(localStorage.getItem('hero-path-diary')||'[]');d.unshift({t:Date.now(),name:nm(),end:(isSh()?ENDS_SH[e]:ENDS[e]).n,L});localStorage.setItem('hero-path-diary',JSON.stringify(d.slice(0,5)));}catch(x){}}
+function diaryStore(e){try{const L=diaryLines(e);const d=JSON.parse(localStorage.getItem('hero-path-diary')||'[]');d.unshift({t:Date.now(),name:nm(),end:(isSh()?ENDS_SH[e]:ENDS[e]).n,g:worstGuard(),L});localStorage.setItem('hero-path-diary',JSON.stringify(d.slice(0,5)));}catch(x){}}
 function diaryGet(){try{return JSON.parse(localStorage.getItem('hero-path-diary')||'[]')}catch(e){return[]}}
 let DIARY_I=0;
 function diaryStep(i){hud(false);DIARY_I=+i||0;const d=diaryGet()[DIARY_I];if(!d)return title();goal('diary_open');const ds=diaryGet();
  view(`<div class="diary panel">${diaryHTML(d.L)}</div>
  <div class="btns noprint">${B('dsave:txt','Скачать дневник','файл .txt')}${B('dsave:print','Сохранить в PDF','или распечатать','alt')}${B('dsave:copy','Скопировать текст','','alt')}</div>
  <div class="panel noprint"><h2>Что дальше</h2><p>Дневник — хороший повод для честного разговора с собой. А если хочется разобрать свой путь вместе с психологом или почитать про своих Стражей подробнее:</p>
- ${[LINKS.cons,LINKS.books,LINKS.tg].map(L=>`<a class="ad" data-ym="${L.u.includes('t.me')?'telegram':L.u.includes('litres')?'litres':'site'}" href="${L.u}" target="_blank" rel="noopener"><b>${esc(L.t)}</b>${esc(L.d)}</a>`).join('')}</div>
+ ${[LINKS.cons,bookFor(d.g),LINKS.tg].map(adA).join('')}</div>
  ${ds.length>1?`<div class="panel noprint"><h3>Другие мои дневники</h3>${ds.map((x,j)=>j===DIARY_I?'':B('diary:'+j,esc(x.name)+' · '+esc(x.end),new Date(x.t).toLocaleDateString('ru-RU'),'alt')).join('')}</div>`:''}
  <div class="btns noprint">${B('home','На главную','','alt')}</div>`);}
 H.diary=i=>diaryStep(i);
@@ -1039,7 +1055,7 @@ function obstStep(){const a=A();
  <p class="mut">${isSh()?'Золотая рамка — твой фирменный тёмный приём: бьёт по этому Стражу сильнее всего. Тёмные приёмы бесплатные, но каждый раз Броня +1. Откажешься от фирменного приёма на привале — вернётся дар твоего светлого архетипа.':'Золотая карта — дар твоего архетипа: против этого Стража она бьёт в 1,5 раза сильнее.'} Джокер — кот в мешке: карта откроется, когда возьмёшь его. Нажми на карту — ниже появится описание техники. Выбрано: <b>${S._pick.length} из 4</b>.</p>
  ${S.daily&&S._dk?`<p class="daily-note">☀ «${esc(CARDS[S._dk].n)}» — карта дня, бонус за притчу дня${S.daily.streak>=3?` и серию 🔥 ${S.daily.streak} ${dni(S.daily.streak)}: Энергия +1${S.daily.streak>=7?', Ясность +1':''} уже начислены`:''}.</p>`:''}
  <div class="cards hpick">${S._offer.map((k,i)=>ocard(i)).join('')}</div>
- ${S._hpLast&&CARDS[S._hpLast]?cardInfo(S._hpLast):''}
+ ${S._hpLast&&CARDS[S._hpLast]?cardInfo(S._hpLast,true):''}
  <div class="btns">${B('hstart','Начать путь',S._pick.length<4?'выбери ещё '+(4-S._pick.length):'',S._pick.length===4?'':'alt',S._pick.length!==4)}</div></div>`);}
 /* карта в выборе стартовой руки: джокер рубашкой вверх, пока его не взяли */
 function ocard(i){let k=S._offer[i];const on=S._pick.includes(i);
@@ -1279,13 +1295,13 @@ const SCHOOL={
  'Позитивная':'Позитивная психология: опираться на сильные стороны и то, что уже получается, а не только чинить слабое.',
  'Системная':'Системный подход: человек — часть отношений. Иногда главный ресурс не внутри, а рядом.',
  'Парадоксальная':'Парадоксальная интенция: попробовать нарочно сделать то, чего боишься, — и страх, которому некуда давить, теряет силу.'};
-function cardInfo(k){const c=CARDS[k];if(!c)return '';const dark=!!c.dark;
+function cardInfo(k,book){const c=CARDS[k];if(!c)return '';const dark=!!c.dark;
  const sch=SCHOOL[c.sc]||(c.sc.startsWith('Дар ')?'Дар архетипа: сильная сторона твоего героя, превращённая в технику. Особенно хорошо работает против его главного Стража.':dark?'Тёмный приём — то, как мы часто защищаемся от страха на автомате. Действует быстро, но платишь за это собой: Броня растёт, а цель уходит дальше.':'');
  const tw=c.tw&&CARDS[c.tw]?CARDS[c.tw]:null;
  return `<div class="tech${dark?' dk':''}"><p class="tl">${dark?'Тёмный приём':'Техника'}: ${esc(c.n)} · ${esc(c.sc)}</p>
  ${sch?`<p>${esc(sch)}</p>`:''}<p><b>Что делать:</b> ${esc(gt(c.t))}</p><p><b>Как это звучит:</b> «${esc(gt(c.l[0]).replace(/^«|»$/g,''))}»</p>
  <p><b>В игре:</b> ${c.b?'+'+c.b+'% к шансу':'без бонуса к шансу'}${c.fx?', '+esc(shT(c.fx)):''}. Стоит ${cost(k)} Энергии.</p>
- ${dark?`<p><b>Почему это ловушка:</b> страх на минуту отступает, но ты так и не узнаешь, что справился(ась) бы и без брони.${tw?` Светлый двойник — «${esc(tw.n)}»: ${esc(gt(tw.t))}`:''}</p>`.replace('справился(ась)',g('справился','справилась')):`<p><b>В жизни:</b> когда услышишь внутри голос, похожий на этого Стража, попробуй ответить ему так же. Хватит одной минуты.</p>`}</div>`;}
+ ${dark?`<p><b>Почему это ловушка:</b> страх на минуту отступает, но ты так и не узнаешь, что справился(ась) бы и без брони.${tw?` Светлый двойник — «${esc(tw.n)}»: ${esc(gt(tw.t))}`:''}</p>`.replace('справился(ась)',g('справился','справилась')):`<p><b>В жизни:</b> когда услышишь внутри голос, похожий на этого Стража, попробуй ответить ему так же. Хватит одной минуты.</p>`}${book&&c.sc==='ТПН'?`<p class="mut">Подробнее эта и другие техники — в книге автора <a href="${BOOKS.tpn.u}" target="_blank" rel="noopener" data-ym="litres">«Техники россыпью»</a>.</p>`:''}</div>`;}
 /* джокеры: раз за встречу каждый, открывают случайную карту из своей колоды на один раунд */
 H.joker=t=>{if(S.step!=='guard'||S.voice==='rebel')return;S._jk=S._jk||{};if(S._jk[t])return;S._jk[t]=1;
  const pool=Object.keys(CARDS).filter(x=>(t==='d')===!!CARDS[x].dark&&!S.hand.includes(x));const x=R(pool);S._jcard=x;S._sel=cost(x)<=S.sc.en?x:null;S.jokers=(S.jokers||0)+1;
@@ -1354,7 +1370,8 @@ function rest2(){const items=[];
  if(S._rw.length)items.push(`<h3 class="mt">${S.ch===3?esc(mentorN())+' протягивает две карты: выбери одну':'Выбери новую технику в награду'}</h3><p class="mut">Нажми на карту, чтобы прочитать о технике, и забери её.</p><div class="cards">${S._rw.map(x=>tcard(x,S._rwSel===x).replace('data-a="card:'+x+'"','data-a="rwsel:'+x+'"')).join('')}</div>${S._rwSel?cardInfo(S._rwSel)+`<div class="btns">${B('reward:'+S._rwSel,'Взять «'+esc(CARDS[S._rwSel].n)+'»')}</div>`:''}`);
  if((S.ch===3||S.ch===7||S.ch===10||S._grow)&&!S['ref'+S.ch])items.push(`<h3>Уточнить цель?</h3><p>Сейчас: «${esc(S.goal)}».</p><div class="btns">${B('refine','Уточнить','Ясность +1'+(S.vals.includes(S.goalV)?', Своё +1':''),'alt')}</div>`);
  if((S.ch>=5&&S.ch<=9)&&!S.sold&&S.weak.length&&!S._sellOff)items.push(`<h3>Трикстер шепчет</h3><p>«Продай мне слабость. Прямо сейчас станешь смелее. Подвоха нет. Ну, маленький.»</p><div class="btns">${S.weak.map(w=>B('sell:'+w,'Продать: '+esc(WEAK[w].n),'Смелость +1, но переплавить её уже не выйдет','alt')).join('')}</div>`);
- if((S.ch===4||S.ch===8)&&!S.adShown&&S.fails[A().gd]){S.adShown=true;const L=LINKS.tg;items.push(`<h3>Совет Наставника</h3><p>«Со страхами удобнее работать не только в игре. Загляни сюда, там упражнения на каждый день».</p><a class="ad" data-ym="${L.u.includes('t.me')?'telegram':L.u.includes('litres')?'litres':'site'}" href="${L.u}" target="_blank" rel="noopener"><b>${esc(L.t)}</b>${esc(L.d)}</a>`)}
+ if((S.ch===4||S.ch===8)&&!S.adShown&&S.fails[A().gd]){S.adShown=true;const L=LINKS.tg;items.push(`<h3>Совет Наставника</h3><p>«Со страхами удобнее работать не только в игре. Загляни сюда, там упражнения на каждый день».</p>${adA(L)}`)}
+ if(S.ch===6&&!isSh()&&!S.adBook&&party().some(x=>COMP[x].role==='mentor')){S.adBook=true;const gd=worstGuard(),L=bookFor(gd);items.push(`<h3 class="mt">${esc(mentorN())} вспоминает</h3><p>«Был у меня знакомый психолог. Про таких, как ${esc((GUARD[gd]||GUARD[A().gd]).n)}, он целую книгу написал. Говорит, страх не уходит от того, что про него не думаешь, а вот от того, что его разглядел, — бывает».</p>${adA(L)}`)}
  if(isSh()&&!S._dropOff){const dk=S.hand.filter(x=>CARDS[x].dark);if(dk.length)items.push(`<h3 class="mt">Сложи оружие: откажись от одного приёма</h3><p>Тёмные приёмы работают, в этом их коварство. Можно отказаться от одного: броня станет легче, а взамен придёт светлый двойник приёма.</p>${dk.filter(x=>twin(x)&&CARDS[twin(x)]).map(x=>`<p class="mut" style="font-size:14px"><b>${esc(CARDS[x].n)}</b> → <b>${esc(CARDS[twin(x)].n)}</b> (${esc(CARDS[twin(x)].sc)}): ${esc(gt(CARDS[twin(x)].t))}</p>`).join('')}<div class="btns">${dk.map(x=>B('drop:'+x,'Отказаться: '+esc(CARDS[x].n),'Броня −1, Ясность +1'+(twin(x)&&!S.hand.includes(twin(x))?', взамен: «'+esc(CARDS[twin(x)].n)+'»':''),'alt')).join('')}</div>`)}
  S._grow=false;S._sellOff=true;
  view(`${scene(chBg(),'Привал',por())}<div class="panel">${flush()}${items.join('')||'<p>Тихий вечер. Можно просто посидеть.</p>'}
@@ -1400,7 +1417,7 @@ function ending(e){if(S.quick)return quickEnd();jrPush();const E=isSh()?ENDS_SH[
  <div class="panel"><h2>Дневник твоего пути</h2><p>Вся дорога по главам, как история от первого лица: кого ты встретил${g('','а')}, чем ответил${g('','а')} Стражам, кто шёл рядом и чем всё кончилось. Его можно сохранить и перечитать.</p><div class="btns">${B('diary:0','Открыть дневник')}</div></div>
  ${shareBlock()}
  <div class="panel"><h2>Разбор полётов</h2>${tips.map(t=>`<p>• ${t}</p>`).join('')}</div>
- <div class="panel"><h2>Если откликнулось</h2>${ads.map(L=>`<a class="ad" data-ym="${L.u.includes('t.me')?'telegram':L.u.includes('litres')?'litres':'site'}" href="${L.u}" target="_blank" rel="noopener"><b>${esc(L.t)}</b>${esc(L.d)}</a>`).join('')}</div>
+ <div class="panel"><h2>Если откликнулось</h2>${ads.map(adA).join('')}</div>
  <div class="btns mt">${B('start','Пройти путь ещё раз')}${B('coll','Коллекция',S._collNew?'+'+S._collNew+' новых за этот путь':'','alt')}${B('home','На главную','','alt')}</div>`);SHARE=null;shareMake(e);SND.play('end');if(achs.length)setTimeout(()=>SND.play('ach'),900);}
 H.home=()=>title();
 function debrief(){const t=[];const L=S.log;
@@ -1423,10 +1440,10 @@ function debrief(){const t=[];const L=S.log;
   if(S.sc.sh>=6)t.push(`Броня к финалу: ${S.sc.sh} из 10. Защита нужна, пока опасно. Вопрос, опасно ли до сих пор.`);}
  if(!t.length)t.push('Чистый путь: техники по адресу, голоса в балансе. Можно попробовать другой архетип.');
  return t.slice(0,6);}
-function pickAds(){const gd=A().gd;const o=[LINKS.tg];o.push(['fail','impostor','critic'].includes(gd)?LINKS.books:LINKS.cons);o.push(S.sc.sh>=5||S.fails[gd]>=2?LINKS.help:o[1]===LINKS.books?LINKS.cons:LINKS.books);o.push(LINKS.sup);return [...new Set(o)];}
+function pickAds(){const gd=A().gd,wg=worstGuard();const o=[bookFor(wg),LINKS.tg];o.push(S.sc.sh>=5||S.fails[gd]>=2?LINKS.help:LINKS.cons);o.push(LINKS.sup);return [...new Set(o)];}
 
 SND.ui();
-window.__hp={get S(){return S},diaryGet,diaryLines,SND,shareCard,shareInfo,achGet,ACH,collGet,collStep,dailyToday,dailyStep,H,COMP,party,CARDS,cardInfo,restStep,rest2,PAR,PAR_SH,GPAR,GPAR_SH};
+window.__hp={get S(){return S},BOOKS,worstGuard,bookFor,pickAds,diaryGet,diaryLines,SND,shareCard,shareInfo,achGet,ACH,collGet,collStep,dailyToday,dailyStep,H,COMP,party,CARDS,cardInfo,restStep,rest2,PAR,PAR_SH,GPAR,GPAR_SH};
 /* вход с лендинга: play.html#go — сразу к выбору героя, #go=seeker-f — сразу за этого героя (к выбору ценностей), #go=seeker-f-sh — за его Тень, #go=shadow — выбор Тени, #continue — продолжить сохранённый путь */
 (function(){const h=location.hash;if(/^#(go|continue|daily|collection|quick)/.test(h))history.replaceState(null,'',location.pathname);
  if(h==='#continue'&&loadSave())return H.cont();
