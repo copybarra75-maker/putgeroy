@@ -120,6 +120,8 @@ input[type=range]{width:100%;max-width:420px;accent-color:var(--hot)}
 .dcard{max-width:340px;margin:8px 0 14px;border:3px solid #d9a400;border-radius:16px;padding:18px 18px 20px;background:light-dark(#fff1b8,#4d3d0c);box-shadow:5px 5px 0 #d9a400;display:flex;flex-direction:column;gap:6px}.dcard b{font-size:1.35em}.dcard .sch{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;opacity:.8}
 .dcard.flip{animation:dflip .9s ease-out both}@keyframes dflip{0%{transform:perspective(700px) rotateY(180deg);opacity:.2}60%{transform:perspective(700px) rotateY(-12deg);opacity:1}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){.dcard.flip{animation:none}}
+.cbar{display:block;height:10px;border:2px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card);margin:4px 0 10px;max-width:420px}.cbar i{display:block;height:100%;background:var(--good)}
+.cards.coll{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.tc.lock,.pick.lock{opacity:.5;border-style:dashed;box-shadow:none}.pick.lock img{filter:brightness(0) opacity(.35)}.tag.lock{opacity:.5;border-style:dashed}.crow{margin:0 0 8px}.csheet{position:fixed;left:8px;right:8px;bottom:8px;max-height:60vh;overflow:auto;z-index:50;max-width:640px;margin:0 auto}.csheet .tech{margin:0}.csheet .cx{position:absolute;right:10px;top:8px;z-index:2;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:800 16px Rubik;width:34px;height:34px}.coll-teaser{margin-top:14px}.coll-teaser .tl{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:0 0 4px}.ctabs{grid-template-columns:repeat(4,1fr);max-width:none}@media(max-width:560px){.ctabs{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -612,7 +614,7 @@ function add(fx,note){ if(!fx)return; const out=[];
  if(out.length&&note!==false) toast(out.join(', ')); }
 let toastQ=[];function toast(t){toastQ.push(t)}
 function flush(){const t=toastQ.join(' · ');toastQ=[];return t?`<p class="mut"><b>${esc(t)}</b></p>`:''}
-function save(){try{localStorage.setItem('hero-path-save',JSON.stringify(S))}catch(e){}}
+function save(){collSync();try{localStorage.setItem('hero-path-save',JSON.stringify(S))}catch(e){}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem('hero-path-save')||'null');return s&&s.v===2?s:null}catch(e){return null}}
 function endsSeen(){try{return JSON.parse(localStorage.getItem('hero-path-ends')||'[]')}catch(e){return[]}}
 const svName=sv=>{const a=ARCH.find(a=>a.k===sv.arch);return a[sv.mode==='shadow'?'sh':'n'][sv.g==='f'?1:0]};
@@ -641,7 +643,7 @@ function title(){hud(false);const seen=endsSeen();const sv=loadSave();
  <ul class="sell"><li><b>12 архетипов.</b> Узнай, какой герой ведёт тебя по жизни и какая у него Тень. А можно сыграть и за саму Тень: идти к своей цели в броне и с тёмными приёмами.</li><li><b>Стражи-страхи.</b> Провал, отвержение, самозванец, внутренний критик — и рабочие техники из КПТ, ACT, коучинга и других направлений.</li><li><b>8 финалов и разбор.</b> В конце игра покажет, где ты шёл к своей цели, а где — к чужой.</li></ul>
  <p class="mut">Игру придумал практикующий КПТ-психолог Андрей Петрушин. Бесплатно, без регистрации, работает на телефоне, прогресс сохраняется.</p>
  <div class="btns">${sv?B('cont','Продолжить путь',`${esc(svName(sv))}, глава ${sv.ch} из ${LAST}`):''}${B('start',sv?'Новый путь':'Начать свой путь — бесплатно','',sv?'alt':'')}</div>
- ${dailyBlock()}
+ ${dailyBlock()}${collBlock()}
  ${seen.length?(()=>{const h=seen.filter(k=>!k.startsWith('sh:')),d=seen.filter(k=>k.startsWith('sh:')).map(k=>k.slice(3));return `<p class="mt mut">Открытые финалы героя: ${h.length} из 8${d.length?` · Тени: ${d.length} из 9`:''}</p><div class="ends">${h.map(k=>`<span class="tag">${esc(ENDS[k].n)}</span>`).join('')}${d.map(k=>`<span class="tag" style="background:var(--sh);color:#fff">${esc(ENDS_SH[k].n)}</span>`).join('')}</div>`})():''}</div></div>`);}
 /* ================= ПРИТЧА И КАРТА ДНЯ =================
    Раз в сутки (по местному времени) открывается притча и карта-совет; одинаковые для всех игроков в этот день.
@@ -680,6 +682,47 @@ function dailyApply(){if(!dailyOpenedToday()||S.daily)return;const st=dailyStrea
  if(k&&S._offer&&!S._offer.includes(k))S._offer.splice(1,1,k);S._dk=k;
  const fx={};if(st>=3)fx.en=1;if(st>=7)fx.cl=1;if(Object.keys(fx).length)add(fx);
  toast('Бонус притчи дня'+(st>1?` (🔥 ${st} ${dni(st)})`:'')+': '+(k?'карта «'+CARDS[k].n+'» в стартовой руке':'')+(fx.en?', Энергия +1':'')+(fx.cl?', Ясность +1':''));}
+/* ================= КОЛЛЕКЦИЯ =================
+   Альбом всего, что игрок открыл за все партии: карты (104), спутники (16), Стражи (5), Тени архетипов (12), финалы героя (8) и Тени (9).
+   Хранится в localStorage 'hero-path-coll' {cards,comp,guards,sh}; финалы — в 'hero-path-ends'. Карта считается открытой, когда побывала в руке. */
+const GKEYS=['fail','reject','impostor','unknown','critic'];
+function collGet(){let c={};try{c=JSON.parse(localStorage.getItem('hero-path-coll')||'null')||{}}catch(e){}for(const k of ['cards','comp','guards','sh'])c[k]=c[k]||[];
+ const d=dailyGet();for(const k of d.cards||[])if(!c.cards.includes(k))c.cards.push(k);return c}
+function collSync(){if(!S||!S.arch)return;const c=collGet();const n0=c.cards.length+c.comp.length+c.guards.length+c.sh.length;
+ const put=(a,k)=>{if(k&&!c[a].includes(k))c[a].push(k)};
+ for(const k of S.hand)if(CARDS[k])put('cards',k);for(const k in S.use)if(CARDS[k])put('cards',k);
+ for(const k in S.comp)if(COMP[k])put('comp',k);
+ for(const x of S.log){if(x.res==='ok'&&GKEYS.includes(x.g))put('guards',x.g);if(x.g==='shadow')put('sh',S.arch)}
+ if(isSh())put('sh',S.arch);
+ const n1=c.cards.length+c.comp.length+c.guards.length+c.sh.length;
+ if(n1>n0){S._collNew=(S._collNew||0)+(n1-n0)}
+ try{localStorage.setItem('hero-path-coll',JSON.stringify(c))}catch(e){}return c}
+function collStats(){const c=collGet(),e=endsSeen();const eh=e.filter(k=>!k.startsWith('sh:')).length,es=e.filter(k=>k.startsWith('sh:')).length;
+ const all=Object.keys(CARDS).length,nc=Object.keys(COMP).length;
+ const rows=[['Карты',c.cards.filter(k=>CARDS[k]).length,all],['Спутники',c.comp.filter(k=>COMP[k]).length,nc],['Стражи',c.guards.length,GKEYS.length],['Тени архетипов',c.sh.length,ARCH.length],['Финалы героя',eh,Object.keys(ENDS).length],['Финалы Тени',es,Object.keys(ENDS_SH).length]];
+ return{c,e,rows,got:rows.reduce((a,r)=>a+r[1],0),tot:rows.reduce((a,r)=>a+r[2],0)}}
+const bar=(n,t)=>`<span class="cbar"><i style="width:${Math.round(100*n/t)}%"></i></span>`;
+function collBlock(){const st=collStats();return `<div class="panel coll-teaser"><p class="tl">Коллекция</p><p>Открыто <b>${st.got} из ${st.tot}</b>: карты, спутники, Стражи, Тени и финалы.</p>${bar(st.got,st.tot)}<div class="btns">${B('coll','Открыть альбом','','alt')}</div></div>`}
+let COLL_TAB='cards';
+function collStep(tab){hud(false);if(tab)COLL_TAB=tab;const st=collStats(),c=st.c;goal('collection',{got:st.got});
+ const tabs=[['cards','Карты'],['comp','Спутники'],['guards','Стражи и Тени'],['ends','Финалы']];
+ let body='';
+ if(COLL_TAB==='cards'){const ks=Object.keys(CARDS);const grp=[['Колода героя',ks.filter(k=>!CARDS[k].dark)],['Колода Тени',ks.filter(k=>CARDS[k].dark)]];
+  body=grp.map(([t,list])=>{const n=list.filter(k=>c.cards.includes(k)).length;return `<h3 class="mt">${t}: ${n} из ${list.length}</h3>${bar(n,list.length)}<div class="cards coll">${list.map(k=>{const C=CARDS[k];const on=c.cards.includes(k);
+   return on?`<button class="tc ${C.dark?'dark':''} ${C.sig?'sig':''}" data-a="collc:${k}"><b>${esc(C.n)}</b><small>${esc(C.sc)}</small></button>`:`<div class="tc lock ${C.dark?'dark':''}" aria-label="Закрытая карта"><b>?</b><small>${esc(C.sc)}</small></div>`}).join('')}</div>`}).join('')
+   +`<p class="mut">Карта открывается, когда попадает в руку: в стартовой руке, в награду, на тренировке, от джокера или как карта дня. Нажми на открытую карту — покажу описание.</p><div id="collinfo"></div>`;}
+ else if(COLL_TAB==='comp'){const ks=Object.keys(COMP);body=`<div class="grid">${ks.map(k=>{const on=c.comp.includes(k);return `<div class="pick ${on?'':'lock'}"><img src="img/${COMP[k].img}.webp" alt=""><b>${on?esc(COMP[k].n):'?'}</b><small>${on?esc(COMP[k].perk||''):esc(({fellow:'Попутчик',mentor:'Наставник',voice:'Голос',muse:'Муза'})[COMP[k].role]||'')+' · ещё не встречен'}</small></div>`}).join('')}</div><p class="mut">В каждой партии с тобой идут до четырёх спутников, и чаще те, кто разделяет твои ценности.</p>`;}
+ else if(COLL_TAB==='guards'){body=`<h3>Побеждённые Стражи: ${c.guards.length} из ${GKEYS.length}</h3><div class="grid">${GKEYS.map(k=>{const on=c.guards.includes(k);return `<div class="pick ${on?'':'lock'}"><img src="img/${GUARD[k].img}.webp" alt=""><b>${esc(GUARD[k].n)}</b><small>${on?'Побеждён':'Ещё не побеждён'}</small></div>`}).join('')}</div>
+  <h3 class="mt">Встреченные Тени: ${c.sh.length} из ${ARCH.length}</h3><div class="grid">${ARCH.map(a=>{const on=c.sh.includes(a.k);return `<div class="pick ${on?'':'lock'}"><img src="img/s/${a.k}-m.webp" alt=""><b>${on?esc(a.sh[0]):'?'}</b><small>${on?'Тень героя «'+esc(a.n[0])+'»':'Тень героя «'+esc(a.n[0])+'» ещё прячется'}</small></div>`}).join('')}</div><p class="mut">Тень открывается, когда ты встречаешь её в Пещере или играешь за неё.</p>`;}
+ else{const e=st.e;body=`<h3>Финалы героя: ${e.filter(k=>!k.startsWith('sh:')).length} из ${Object.keys(ENDS).length}</h3><div class="ends">${Object.keys(ENDS).map(k=>`<span class="tag ${e.includes(k)?'s':'lock'}">${e.includes(k)?esc(ENDS[k].n):'? ? ?'}</span>`).join('')}</div>
+  <h3 class="mt">Финалы Тени: ${e.filter(k=>k.startsWith('sh:')).length} из ${Object.keys(ENDS_SH).length}</h3><div class="ends">${Object.keys(ENDS_SH).map(k=>`<span class="tag ${e.includes('sh:'+k)?'':'lock'}" ${e.includes('sh:'+k)?'style="background:var(--sh);color:#fff"':''}>${e.includes('sh:'+k)?esc(ENDS_SH[k].n):'? ? ?'}</span>`).join('')}</div><p class="mut">Финал зависит от того, к чьей цели ты шёл, сколько сил осталось и что ты сделал со своей Тенью.</p>`;}
+ view(`<h2>Коллекция</h2><p>Открыто <b>${st.got} из ${st.tot}</b>.</p>${bar(st.got,st.tot)}
+ <div class="crow">${st.rows.map(r=>`<span class="tag">${r[0]}: ${r[1]}/${r[2]}</span>`).join('')}</div>
+ <div class="qtabs ctabs" role="group" aria-label="Разделы">${tabs.map(t=>`<button type="button" data-a="coll:${t[0]}" aria-pressed="${COLL_TAB===t[0]}">${t[1]}</button>`).join('')}</div>
+ ${body}<div class="btns mt">${B('start','Новый путь')}${B('home','На главную','','alt')}</div>`);}
+H.coll=t=>collStep(t);
+H.collc=k=>{const el=document.getElementById('collinfo');if(!el||!CARDS[k])return;el.className='csheet';el.innerHTML=`<button class="cx" data-a="collx" aria-label="Закрыть">✕</button>`+cardInfo(k).replace(/<p><b>В жизни:[\s\S]*?<\/p>/,'')};
+H.collx=()=>{const el=document.getElementById('collinfo');if(el){el.className='';el.innerHTML=''}};
 H.cont=()=>{S=loadSave();if(!S)return title();parStep();};
 H.start=()=>{goal('start');const m=S&&S.mode;S=newState();if(m==='shadow')S.mode=m;pickArch();};
 const SH_ABOUT='Путь Тени: цель та же — твоя, из твоих ценностей. Только идёшь ты к ней Тенью: в броне и с тёмными приёмами, которые бьют сильно и ничего не стоят. Но каждый приём делает броню толще, а с толстой бронёй до своей цели не дойти — только до башни. Стражи — твои старые знакомые: из этих страхов ты когда-то и вырос(ла). У Тени тоже есть своя Тень — это её светлый архетип, тот, кем ты был(а) до брони. В Пещере он ждёт тебя. Его нельзя победить, только впустить, и дальше к цели идти вместе.';
@@ -1118,7 +1161,7 @@ function finale(){const own=S.own;let e;const helpedAll=S.helped>=2||S.qdone.inc
  /* у Тени главное — своя цель; встреча с Тенью — утешительный финал, если до цели не дошёл */
  else if(isSh()&&S.acceptShadow&&S.sc.sh<=3&&!S.sold)e='shadow';
  else e='path';ending(e);}
-function ending(e){const E=isSh()?ENDS_SH[e]:ENDS[e];goal('finale',{end:endsKey(e)});hud(false);
+function ending(e){const E=isSh()?ENDS_SH[e]:ENDS[e];goal('finale',{end:endsKey(e)});hud(false);collSync();
  try{const s=endsSeen();if(!s.includes(endsKey(e))){s.push(endsKey(e));localStorage.setItem('hero-path-ends',JSON.stringify(s))}}catch(x){}
  try{localStorage.removeItem('hero-path-save')}catch(x){}
  const img=e==='shadow'&&!isSh()?spor():por();const bg=e==='comfort'?'bg/ch2':e==='burn'?'l/swamp':S.reached?'bg/ch7':'bg/ch8';
@@ -1135,7 +1178,7 @@ function ending(e){const E=isSh()?ENDS_SH[e]:ENDS[e];goal('finale',{end:endsKey(
  </div>
  <div class="panel"><h2>Разбор полётов</h2>${tips.map(t=>`<p>• ${t}</p>`).join('')}</div>
  <div class="panel"><h2>Если откликнулось</h2>${ads.map(L=>`<a class="ad" data-ym="${L.u.includes('t.me')?'telegram':L.u.includes('litres')?'litres':'site'}" href="${L.u}" target="_blank" rel="noopener"><b>${esc(L.t)}</b>${esc(L.d)}</a>`).join('')}</div>
- <div class="btns mt">${B('start','Пройти путь ещё раз')}${B('home','На главную','','alt')}</div>`);}
+ <div class="btns mt">${B('start','Пройти путь ещё раз')}${B('coll','Коллекция',S._collNew?'+'+S._collNew+' новых за этот путь':'','alt')}${B('home','На главную','','alt')}</div>`);}
 H.home=()=>title();
 function debrief(){const t=[];const L=S.log;
  const bad=L.find(x=>x.cards.some(c=>GUARD[x.g].bad.includes(c)));
@@ -1159,14 +1202,15 @@ function debrief(){const t=[];const L=S.log;
  return t.slice(0,6);}
 function pickAds(){const gd=A().gd;const o=[LINKS.tg];o.push(['fail','impostor','critic'].includes(gd)?LINKS.books:LINKS.cons);o.push(S.sc.sh>=5||S.fails[gd]>=2?LINKS.help:o[1]===LINKS.books?LINKS.cons:LINKS.books);o.push(LINKS.sup);return [...new Set(o)];}
 
-window.__hp={get S(){return S},dailyToday,dailyStep,H,COMP,party,CARDS,cardInfo,restStep,rest2,PAR,PAR_SH,GPAR,GPAR_SH};
+window.__hp={get S(){return S},collGet,collStep,dailyToday,dailyStep,H,COMP,party,CARDS,cardInfo,restStep,rest2,PAR,PAR_SH,GPAR,GPAR_SH};
 /* вход с лендинга: play.html#go — сразу к выбору героя, #go=seeker-f — сразу за этого героя (к выбору ценностей), #go=seeker-f-sh — за его Тень, #go=shadow — выбор Тени, #continue — продолжить сохранённый путь */
-(function(){const h=location.hash;if(/^#(go|continue|daily)/.test(h))history.replaceState(null,'',location.pathname);
+(function(){const h=location.hash;if(/^#(go|continue|daily|collection)/.test(h))history.replaceState(null,'',location.pathname);
  if(h==='#continue'&&loadSave())return H.cont();
  const m=h.match(/^#go=([a-z]+)(?:-([mf]))?(-sh)?$/);
  if(m&&ARCH.some(a=>a.k===m[1])){S=newState();if(m[3])S.mode='shadow';goal('start',{mode:S.mode});H.arch(m[1]);if(m[2])H.gen(m[2]);return;}
  if(h==='#go=shadow'){S=newState();S.mode='shadow';goal('start',{mode:'shadow'});return pickArch();}
  if(h==='#daily')return dailyStep();
+ if(h==='#collection')return collStep();
  if(h==='#go'&&!loadSave())return H.start();title();})();
 }
 </script>
