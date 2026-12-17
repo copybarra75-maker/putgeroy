@@ -1370,8 +1370,7 @@ function rest2(){const items=[];
  if(S._rw.length)items.push(`<h3 class="mt">${S.ch===3?esc(mentorN())+' протягивает две карты: выбери одну':'Выбери новую технику в награду'}</h3><p class="mut">Нажми на карту, чтобы прочитать о технике, и забери её.</p><div class="cards">${S._rw.map(x=>tcard(x,S._rwSel===x).replace('data-a="card:'+x+'"','data-a="rwsel:'+x+'"')).join('')}</div>${S._rwSel?cardInfo(S._rwSel)+`<div class="btns">${B('reward:'+S._rwSel,'Взять «'+esc(CARDS[S._rwSel].n)+'»')}</div>`:''}`);
  if((S.ch===3||S.ch===7||S.ch===10||S._grow)&&!S['ref'+S.ch])items.push(`<h3>Уточнить цель?</h3><p>Сейчас: «${esc(S.goal)}».</p><div class="btns">${B('refine','Уточнить','Ясность +1'+(S.vals.includes(S.goalV)?', Своё +1':''),'alt')}</div>`);
  if((S.ch>=5&&S.ch<=9)&&!S.sold&&S.weak.length&&!S._sellOff)items.push(`<h3>Трикстер шепчет</h3><p>«Продай мне слабость. Прямо сейчас станешь смелее. Подвоха нет. Ну, маленький.»</p><div class="btns">${S.weak.map(w=>B('sell:'+w,'Продать: '+esc(WEAK[w].n),'Смелость +1, но переплавить её уже не выйдет','alt')).join('')}</div>`);
- if((S.ch===4||S.ch===8)&&!S.adShown&&S.fails[A().gd]){S.adShown=true;const L=LINKS.tg;items.push(`<h3>Совет Наставника</h3><p>«Со страхами удобнее работать не только в игре. Загляни сюда, там упражнения на каждый день».</p>${adA(L)}`)}
- if(S.ch===6&&!isSh()&&!S.adBook&&party().some(x=>COMP[x].role==='mentor')){S.adBook=true;const gd=worstGuard(),L=bookFor(gd);items.push(`<h3 class="mt">${esc(mentorN())} вспоминает</h3><p>«Был у меня знакомый психолог. Про таких, как ${esc((GUARD[gd]||GUARD[A().gd]).n)}, он целую книгу написал. Говорит, страх не уходит от того, что про него не думаешь, а вот от того, что его разглядел, — бывает».</p>${adA(L)}`)}
+ {const a=advRest();if(a)items.push(a)}
  if(isSh()&&!S._dropOff){const dk=S.hand.filter(x=>CARDS[x].dark);if(dk.length)items.push(`<h3 class="mt">Сложи оружие: откажись от одного приёма</h3><p>Тёмные приёмы работают, в этом их коварство. Можно отказаться от одного: броня станет легче, а взамен придёт светлый двойник приёма.</p>${dk.filter(x=>twin(x)&&CARDS[twin(x)]).map(x=>`<p class="mut" style="font-size:14px"><b>${esc(CARDS[x].n)}</b> → <b>${esc(CARDS[twin(x)].n)}</b> (${esc(CARDS[twin(x)].sc)}): ${esc(gt(CARDS[twin(x)].t))}</p>`).join('')}<div class="btns">${dk.map(x=>B('drop:'+x,'Отказаться: '+esc(CARDS[x].n),'Броня −1, Ясность +1'+(twin(x)&&!S.hand.includes(twin(x))?', взамен: «'+esc(CARDS[twin(x)].n)+'»':''),'alt')).join('')}</div>`)}
  S._grow=false;S._sellOff=true;
  view(`${scene(chBg(),'Привал',por())}<div class="panel">${flush()}${items.join('')||'<p>Тихий вечер. Можно просто посидеть.</p>'}
@@ -1402,7 +1401,7 @@ function ending(e){if(S.quick)return quickEnd();jrPush();const E=isSh()?ENDS_SH[
  try{localStorage.removeItem('hero-path-save')}catch(x){}
  const img=e==='shadow'&&!isSh()?spor():por();const bg=e==='comfort'?'bg/ch2':e==='burn'?'l/swamp':S.reached?'bg/ch7':'bg/ch8';
  S._end=e;const achs=achCheck();diaryStore(e);
- const tips=debrief();const ads=pickAds();
+ const tips=debrief();const fin=S.quick?null:advMake(true);const ads=pickAds().filter(L=>!fin||L.u!==fin.L.u);
  const cs=Object.keys(S.comp);
  view(`${scene('img/'+bg+'.webp','Финал: '+E.n,img,e==='shadow'?(isSh()?spor():por()):null)}<div class="panel">
  <h2>${esc(E.n)}</h2><p>${esc(gt(E.t))}</p>
@@ -1417,7 +1416,7 @@ function ending(e){if(S.quick)return quickEnd();jrPush();const E=isSh()?ENDS_SH[
  <div class="panel"><h2>Дневник твоего пути</h2><p>Вся дорога по главам, как история от первого лица: кого ты встретил${g('','а')}, чем ответил${g('','а')} Стражам, кто шёл рядом и чем всё кончилось. Его можно сохранить и перечитать.</p><div class="btns">${B('diary:0','Открыть дневник')}</div></div>
  ${shareBlock()}
  <div class="panel"><h2>Разбор полётов</h2>${tips.map(t=>`<p>• ${t}</p>`).join('')}</div>
- <div class="panel"><h2>Если откликнулось</h2>${ads.map(adA).join('')}</div>
+ ${fin?`<div class="panel">${fin.html.replace('class="mt"','')}</div>`:''}<div class="panel"><h2>Если откликнулось</h2>${ads.map(adA).join('')}</div>
  <div class="btns mt">${B('start','Пройти путь ещё раз')}${B('coll','Коллекция',S._collNew?'+'+S._collNew+' новых за этот путь':'','alt')}${B('home','На главную','','alt')}</div>`);SHARE=null;shareMake(e);SND.play('end');if(achs.length)setTimeout(()=>SND.play('ach'),900);}
 H.home=()=>title();
 function debrief(){const t=[];const L=S.log;
@@ -1440,10 +1439,23 @@ function debrief(){const t=[];const L=S.log;
   if(S.sc.sh>=6)t.push(`Броня к финалу: ${S.sc.sh} из 10. Защита нужна, пока опасно. Вопрос, опасно ли до сих пор.`);}
  if(!t.length)t.push('Чистый путь: техники по адресу, голоса в балансе. Можно попробовать другой архетип.');
  return t.slice(0,6);}
+/* Советы спутников: 1–2 раза за партию на привале (первый с 4-й главы, второй с вероятностью 60% с 9-й) и напутствие в финале.
+   Совет — случайно: книга автора, канал или консультация, без повтора типа. Одна ссылка на экран, в бою — никогда */
+const ADV={
+ book:['Есть одна книжка, мне её когда-то подсунули в трудную минуту. Как раз про то, через что ты сейчас идёшь.','Если вечером не спится, вот что почитать. Автор знает толк в Стражах.','Говорят, кто прочитал эту книгу, тому Стражи уже не так страшны. Проверим?'],
+ tg:['Есть один канал, туда заглядывают такие же путники. Короткие мысли о том, зачем всё это.','Когда дорога кажется бессмысленной, полезно почитать тех, кто тоже ищет смысл.','Мне иногда помогают мысли оттуда. Коротко и по делу, без поучений.'],
+ cons:['Некоторых Стражей лучше проходить не в одиночку. Для этого есть живые проводники.','Игра — это тренировка. А если твой Страж настоящий и большой, с ним можно прийти к психологу.','Спутники — это хорошо. Но иногда нужен тот, кто разбирается со Стражами профессионально.']};
+function advMake(final){const on=Object.keys(S.comp).filter(cOn);if(!on.length)return null;S.adv=S.adv||[];
+ const types=Object.keys(ADV).filter(t=>!S.adv.includes(t));const t=R(types.length?types:Object.keys(ADV));S.adv.push(t);
+ const L=t==='book'?R(Object.values(BOOKS)):t==='tg'?LINKS.tg:LINKS.cons;const k=R(on);
+ return{k,t,L,html:`<h3 class="mt">${final?'Напутствие':'Совет'}: ${esc(COMP[k].n)}</h3><div class="say"><b>${esc(COMP[k].n)}:</b> «${esc(R(ADV[t]))}»</div>${adA(L)}`}}
+function advRest(){if(S.advAt&&S.advAt.ch===S.ch)return S.advAt.html;const n=(S.adv||[]).length;if(S.adv2===undefined)S.adv2=Math.random()<.6;
+ const due=(n===0&&S.ch>=4)||(n===1&&S.adv2&&S.ch>=9&&S.ch-(S.advCh||0)>=3);if(!due)return '';const a=advMake();if(!a)return '';
+ S.advCh=S.ch;S.advAt={ch:S.ch,html:a.html};goal('companion_tip',{t:a.t});return a.html}
 function pickAds(){const gd=A().gd,wg=worstGuard();const o=[bookFor(wg),LINKS.tg];o.push(S.sc.sh>=5||S.fails[gd]>=2?LINKS.help:LINKS.cons);o.push(LINKS.sup);return [...new Set(o)];}
 
 SND.ui();
-window.__hp={get S(){return S},BOOKS,worstGuard,bookFor,pickAds,diaryGet,diaryLines,SND,shareCard,shareInfo,achGet,ACH,collGet,collStep,dailyToday,dailyStep,H,COMP,party,CARDS,cardInfo,restStep,rest2,PAR,PAR_SH,GPAR,GPAR_SH};
+window.__hp={get S(){return S},advMake,advRest,BOOKS,worstGuard,bookFor,pickAds,diaryGet,diaryLines,SND,shareCard,shareInfo,achGet,ACH,collGet,collStep,dailyToday,dailyStep,H,COMP,party,CARDS,cardInfo,restStep,rest2,PAR,PAR_SH,GPAR,GPAR_SH};
 /* вход с лендинга: play.html#go — сразу к выбору героя, #go=seeker-f — сразу за этого героя (к выбору ценностей), #go=seeker-f-sh — за его Тень, #go=shadow — выбор Тени, #continue — продолжить сохранённый путь */
 (function(){const h=location.hash;if(/^#(go|continue|daily|collection|quick)/.test(h))history.replaceState(null,'',location.pathname);
  if(h==='#continue'&&loadSave())return H.cont();
