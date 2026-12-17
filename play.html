@@ -121,7 +121,9 @@ input[type=range]{width:100%;max-width:420px;accent-color:var(--hot)}
 .dcard.flip{animation:dflip .9s ease-out both}@keyframes dflip{0%{transform:perspective(700px) rotateY(180deg);opacity:.2}60%{transform:perspective(700px) rotateY(-12deg);opacity:1}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){.dcard.flip{animation:none}}
 .cbar{display:block;height:10px;border:2px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card);margin:4px 0 10px;max-width:420px}.cbar i{display:block;height:100%;background:var(--good)}
-.cards.coll{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.tc.lock,.pick.lock{opacity:.5;border-style:dashed;box-shadow:none}.pick.lock img{filter:brightness(0) opacity(.35)}.tag.lock{opacity:.5;border-style:dashed}.crow{margin:0 0 8px}.csheet{position:fixed;left:8px;right:8px;bottom:8px;max-height:60vh;overflow:auto;z-index:50;max-width:640px;margin:0 auto}.csheet .tech{margin:0}.csheet .cx{position:absolute;right:10px;top:8px;z-index:2;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:800 16px Rubik;width:34px;height:34px}.coll-teaser{margin-top:14px}.coll-teaser .tl{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:0 0 4px}.ctabs{grid-template-columns:repeat(4,1fr);max-width:none}@media(max-width:560px){.ctabs{grid-template-columns:1fr 1fr}}
+.cards.coll{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.tc.lock,.pick.lock{opacity:.5;border-style:dashed;box-shadow:none}.pick.lock img{filter:brightness(0) opacity(.35)}.tag.lock{opacity:.5;border-style:dashed}.crow{margin:0 0 8px}.csheet{position:fixed;left:8px;right:8px;bottom:8px;max-height:60vh;overflow:auto;z-index:50;max-width:640px;margin:0 auto}.csheet .tech{margin:0}.csheet .cx{position:absolute;right:10px;top:8px;z-index:2;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:800 16px Rubik;width:34px;height:34px}.coll-teaser{margin-top:14px}.coll-teaser .tl{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:0 0 4px}.ctabs{grid-template-columns:repeat(5,1fr);max-width:none}@media(max-width:560px){.ctabs{grid-template-columns:1fr 1fr}}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.ach{display:flex;gap:10px;align-items:center;border:3px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--card);box-shadow:3px 3px 0 var(--line);margin:6px 0}.ach .ai{font-size:30px;line-height:1;min-width:38px;text-align:center}.ach b{display:block}.ach small{display:block;font-size:13px;opacity:.85}.ach.lock{opacity:.5;border-style:dashed;box-shadow:none}.achnew{border-color:#d9a400;box-shadow:4px 4px 0 #d9a400}.achnew .ach{animation:dflip .9s ease-out both}
+@media(max-width:560px){.ctabs{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -666,6 +668,7 @@ function dailyBlock(){const d=dailyGet(),st=dailyStreak(d),op=d.last===dayStr();
  :`<p>Каждый день — новая притча и техника-совет. ${st?`<b>🔥 Серия: ${st} ${dni(st)}.</b> Загляни сегодня, чтобы не прервать.`:'Заходи каждый день: серия дней даёт бонусы в игре.'}</p>${B('daily','Открыть притчу дня','')}`}</div>`}
 function dailyStep(){hud(false);const T=dailyToday();let d=dailyGet();const fresh=d.last!==T.day;
  if(fresh){const st=dailyStreak(d)+1;d={last:T.day,streak:st,best:Math.max(d.best||0,st),days:(d.days||0)+1,cards:[...new Set((d.cards||[]).concat(T.card))].slice(-200)};try{localStorage.setItem('hero-path-daily',JSON.stringify(d))}catch(e){}goal('daily_open',{streak:st})}
+ const achs=fresh?achCheck():[];
  const st=d.streak,c=CARDS[T.card];
  view(`<h2>Притча дня</h2><p class="mut">${new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}${st>1?` · 🔥 ${st} ${dni(st)} подряд`:''}</p>
  ${parBox(T.par.t)}${T.par.m?`<div class="moral"><p class="tl">Вывод</p><p>${esc(gt(T.par.m))}</p></div>`:''}
@@ -674,6 +677,7 @@ function dailyStep(){hud(false);const T=dailyToday();let d=dailyGet();const fres
  ${cardInfo(T.card).replace('похожий на этого Стража, попробуй ответить ему так же','который пугает или ругает, попробуй ответить ему этой техникой')}
  <div class="panel"><p><b>Бонус сегодня:</b> ${dailyBonusText(st)}. ${fresh&&st===1&&(d.days||0)>1?'Серия началась заново — ничего, главное, что ты вернул'+g('ся','ась')+'.':''}</p>
  <p class="mut">Лучшая серия: ${d.best} ${dni(d.best)}. Притча и карта обновляются в полночь.</p></div>
+ ${achNewBlock(achs)}
  <div class="btns">${B('start','Начать путь с бонусом')}${B('home','На главную','','alt')}</div>`);}
 H.daily=()=>dailyStep();
 /* бонус серии — в новую партию, если притча дня открыта сегодня; вызывается после выбора облика (стартовая рука уже собрана) */
@@ -702,10 +706,10 @@ function collStats(){const c=collGet(),e=endsSeen();const eh=e.filter(k=>!k.star
  const rows=[['Карты',c.cards.filter(k=>CARDS[k]).length,all],['Спутники',c.comp.filter(k=>COMP[k]).length,nc],['Стражи',c.guards.length,GKEYS.length],['Тени архетипов',c.sh.length,ARCH.length],['Финалы героя',eh,Object.keys(ENDS).length],['Финалы Тени',es,Object.keys(ENDS_SH).length]];
  return{c,e,rows,got:rows.reduce((a,r)=>a+r[1],0),tot:rows.reduce((a,r)=>a+r[2],0)}}
 const bar=(n,t)=>`<span class="cbar"><i style="width:${Math.round(100*n/t)}%"></i></span>`;
-function collBlock(){const st=collStats();return `<div class="panel coll-teaser"><p class="tl">Коллекция</p><p>Открыто <b>${st.got} из ${st.tot}</b>: карты, спутники, Стражи, Тени и финалы.</p>${bar(st.got,st.tot)}<div class="btns">${B('coll','Открыть альбом','','alt')}</div></div>`}
+function collBlock(){const st=collStats();return `<div class="panel coll-teaser"><p class="tl">Коллекция</p><p>Открыто <b>${st.got} из ${st.tot}</b>: карты, спутники, Стражи, Тени и финалы. Достижения: <b>${achGet().length} из ${ACH.length}</b>.</p>${bar(st.got,st.tot)}<div class="btns">${B('coll','Открыть альбом','','alt')}</div></div>`}
 let COLL_TAB='cards';
 function collStep(tab){hud(false);if(tab)COLL_TAB=tab;const st=collStats(),c=st.c;goal('collection',{got:st.got});
- const tabs=[['cards','Карты'],['comp','Спутники'],['guards','Стражи и Тени'],['ends','Финалы']];
+ const tabs=[['cards','Карты'],['comp','Спутники'],['guards','Стражи и Тени'],['ends','Финалы'],['ach','Достижения']];
  let body='';
  if(COLL_TAB==='cards'){const ks=Object.keys(CARDS);const grp=[['Колода героя',ks.filter(k=>!CARDS[k].dark)],['Колода Тени',ks.filter(k=>CARDS[k].dark)]];
   body=grp.map(([t,list])=>{const n=list.filter(k=>c.cards.includes(k)).length;return `<h3 class="mt">${t}: ${n} из ${list.length}</h3>${bar(n,list.length)}<div class="cards coll">${list.map(k=>{const C=CARDS[k];const on=c.cards.includes(k);
@@ -714,6 +718,7 @@ function collStep(tab){hud(false);if(tab)COLL_TAB=tab;const st=collStats(),c=st.
  else if(COLL_TAB==='comp'){const ks=Object.keys(COMP);body=`<div class="grid">${ks.map(k=>{const on=c.comp.includes(k);return `<div class="pick ${on?'':'lock'}"><img src="img/${COMP[k].img}.webp" alt=""><b>${on?esc(COMP[k].n):'?'}</b><small>${on?esc(COMP[k].perk||''):esc(({fellow:'Попутчик',mentor:'Наставник',voice:'Голос',muse:'Муза'})[COMP[k].role]||'')+' · ещё не встречен'}</small></div>`}).join('')}</div><p class="mut">В каждой партии с тобой идут до четырёх спутников, и чаще те, кто разделяет твои ценности.</p>`;}
  else if(COLL_TAB==='guards'){body=`<h3>Побеждённые Стражи: ${c.guards.length} из ${GKEYS.length}</h3><div class="grid">${GKEYS.map(k=>{const on=c.guards.includes(k);return `<div class="pick ${on?'':'lock'}"><img src="img/${GUARD[k].img}.webp" alt=""><b>${esc(GUARD[k].n)}</b><small>${on?'Побеждён':'Ещё не побеждён'}</small></div>`}).join('')}</div>
   <h3 class="mt">Встреченные Тени: ${c.sh.length} из ${ARCH.length}</h3><div class="grid">${ARCH.map(a=>{const on=c.sh.includes(a.k);return `<div class="pick ${on?'':'lock'}"><img src="img/s/${a.k}-m.webp" alt=""><b>${on?esc(a.sh[0]):'?'}</b><small>${on?'Тень героя «'+esc(a.n[0])+'»':'Тень героя «'+esc(a.n[0])+'» ещё прячется'}</small></div>`}).join('')}</div><p class="mut">Тень открывается, когда ты встречаешь её в Пещере или играешь за неё.</p>`;}
+ else if(COLL_TAB==='ach'){const h=achGet();body=`<h3>Достижения: ${h.length} из ${ACH.length}</h3>${bar(h.length,ACH.length)}<div class="achs">${ACH.map(a=>achBadge(a,h.includes(a[0]))).join('')}</div>`;}
  else{const e=st.e;body=`<h3>Финалы героя: ${e.filter(k=>!k.startsWith('sh:')).length} из ${Object.keys(ENDS).length}</h3><div class="ends">${Object.keys(ENDS).map(k=>`<span class="tag ${e.includes(k)?'s':'lock'}">${e.includes(k)?esc(ENDS[k].n):'? ? ?'}</span>`).join('')}</div>
   <h3 class="mt">Финалы Тени: ${e.filter(k=>k.startsWith('sh:')).length} из ${Object.keys(ENDS_SH).length}</h3><div class="ends">${Object.keys(ENDS_SH).map(k=>`<span class="tag ${e.includes('sh:'+k)?'':'lock'}" ${e.includes('sh:'+k)?'style="background:var(--sh);color:#fff"':''}>${e.includes('sh:'+k)?esc(ENDS_SH[k].n):'? ? ?'}</span>`).join('')}</div><p class="mut">Финал зависит от того, к чьей цели ты шёл, сколько сил осталось и что ты сделал со своей Тенью.</p>`;}
  view(`<h2>Коллекция</h2><p>Открыто <b>${st.got} из ${st.tot}</b>.</p>${bar(st.got,st.tot)}
@@ -723,6 +728,34 @@ function collStep(tab){hud(false);if(tab)COLL_TAB=tab;const st=collStats(),c=st.
 H.coll=t=>collStep(t);
 H.collc=k=>{const el=document.getElementById('collinfo');if(!el||!CARDS[k])return;el.className='csheet';el.innerHTML=`<button class="cx" data-a="collx" aria-label="Закрыть">✕</button>`+cardInfo(k).replace(/<p><b>В жизни:[\s\S]*?<\/p>/,'')};
 H.collx=()=>{const el=document.getElementById('collinfo');if(el){el.className='';el.innerHTML=''}};
+/* ================= ДОСТИЖЕНИЯ =================
+   Хранятся в localStorage 'hero-path-ach' (массив ключей). Проверяются в финале партии и при открытии притчи дня. */
+const ACH=[
+ ['first','👣','Первый шаг','Пройти путь до любого финала',()=>!!S&&S._end],
+ ['clean','🕊','Чистые руки','Дойти до цели героем, ни разу не взяв тёмный приём',()=>S&&S._end&&!isSh()&&S.reached&&!S.dark],
+ ['nofail','🎯','Ни одного промаха','Дойти до цели без единого проигранного боя со Стражем',()=>S&&S._end&&S.reached&&!Object.keys(S.fails).length],
+ ['friends','🐾','Вся стая в сборе','Закончить путь, не потеряв ни одного спутника (их должно быть четыре)',()=>S&&S._end&&Object.keys(S.comp).length>=4&&!Object.values(S.comp).includes('left')],
+ ['quests','🧭','По-своему','Завершить по-своему истории всех трёх ценностей',()=>S&&S._end&&S.qdone.filter(v=>S.vals.includes(v)).length>=3],
+ ['forge','⚒','Кузнец','Переплавить две слабости в сильные стороны за один путь',()=>S&&S._end&&S.forged.length>=2],
+ ['leftfalse','🚧','Не моя дорога','Заметить чужую цель и сойти с блестящей дороги',()=>S&&S._end&&S.leftFalse],
+ ['sig','✨','Своя сила','Применить дар архетипа три раза за путь',()=>S&&S._end&&(S.use['sig_'+S.arch]||0)>=3],
+ ['jokers','🃏','Кот в мешке','Сыграть пять джокеров за один путь',()=>S&&S._end&&(S.jokers||0)>=5],
+ ['battery','🔋','Полная батарейка','Дойти до финала с Энергией 8 и больше',()=>S&&S._end&&S.sc.en>=8],
+ ['metshadow','🌗','Встреча с Тенью','Впустить свою Тень в Пещере',()=>S&&S._end&&S.acceptShadow],
+ ['guide','🏮','Проводник','Получить финал «Проводник»',()=>S&&S._end==='guide'],
+ ['tyrant','👑','Тёмный властелин','Получить финал Тени «Тёмный властелин»',()=>S&&S._end==='tyrant'&&isSh()],
+ ['noarmor','🛡','Снять броню','Пройти путь Тенью и закончить с Бронёй 1 или меньше',()=>S&&S._end&&isSh()&&S.sc.sh<=1],
+ ['guards','⚔','Гроза Стражей','Хотя бы раз победить каждого из пяти Стражей',()=>collGet().guards.length>=GKEYS.length],
+ ['ends8','🗺','Все дороги героя','Открыть все 8 финалов героя',()=>endsSeen().filter(k=>!k.startsWith('sh:')).length>=Object.keys(ENDS).length],
+ ['half','📚','Коллекционер','Открыть половину коллекции',()=>{const s=collStats();return s.got*2>=s.tot}],
+ ['streak3','🔥','Три дня подряд','Открывать притчу дня три дня подряд',()=>(dailyGet().streak||0)>=3&&dailyOpenedToday()],
+ ['streak7','☀','Неделя притч','Открывать притчу дня семь дней подряд',()=>(dailyGet().streak||0)>=7&&dailyOpenedToday()],
+];
+function achGet(){try{return JSON.parse(localStorage.getItem('hero-path-ach')||'[]')}catch(e){return[]}}
+function achCheck(){const have=achGet(),got=[];for(const a of ACH){if(have.includes(a[0]))continue;let ok=false;try{ok=!!a[4]()}catch(e){}if(ok){have.push(a[0]);got.push(a)}}
+ if(got.length){try{localStorage.setItem('hero-path-ach',JSON.stringify(have))}catch(e){}for(const a of got)goal('achievement',{ach:a[0]})}return got}
+const achBadge=(a,on)=>`<div class="ach ${on?'':'lock'}"><span class="ai">${on?a[1]:'🔒'}</span><div><b>${esc(a[2])}</b><small>${esc(a[3])}</small></div></div>`;
+function achNewBlock(got){return got.length?`<div class="panel achnew"><h2>Новые достижения</h2>${got.map(a=>achBadge(a,true)).join('')}</div>`:''}
 H.cont=()=>{S=loadSave();if(!S)return title();parStep();};
 H.start=()=>{goal('start');const m=S&&S.mode;S=newState();if(m==='shadow')S.mode=m;pickArch();};
 const SH_ABOUT='Путь Тени: цель та же — твоя, из твоих ценностей. Только идёшь ты к ней Тенью: в броне и с тёмными приёмами, которые бьют сильно и ничего не стоят. Но каждый приём делает броню толще, а с толстой бронёй до своей цели не дойти — только до башни. Стражи — твои старые знакомые: из этих страхов ты когда-то и вырос(ла). У Тени тоже есть своя Тень — это её светлый архетип, тот, кем ты был(а) до брони. В Пещере он ждёт тебя. Его нельзя победить, только впустить, и дальше к цели идти вместе.';
@@ -1165,6 +1198,7 @@ function ending(e){const E=isSh()?ENDS_SH[e]:ENDS[e];goal('finale',{end:endsKey(
  try{const s=endsSeen();if(!s.includes(endsKey(e))){s.push(endsKey(e));localStorage.setItem('hero-path-ends',JSON.stringify(s))}}catch(x){}
  try{localStorage.removeItem('hero-path-save')}catch(x){}
  const img=e==='shadow'&&!isSh()?spor():por();const bg=e==='comfort'?'bg/ch2':e==='burn'?'l/swamp':S.reached?'bg/ch7':'bg/ch8';
+ S._end=e;const achs=achCheck();
  const tips=debrief();const ads=pickAds();
  const cs=Object.keys(S.comp);
  view(`${scene('img/'+bg+'.webp','Финал: '+E.n,img,e==='shadow'?(isSh()?spor():por()):null)}<div class="panel">
@@ -1176,6 +1210,7 @@ function ending(e){const E=isSh()?ENDS_SH[e]:ENDS[e];goal('finale',{end:endsKey(
  ${S.forged.length?`<p>Переплавлено: ${S.forged.map(w=>`<span class="tag s">${esc(WEAK[w].f)}</span>`).join('')}</p>`:''}
  ${S.ins.length?`<p>Инсайты: ${S.ins.map(k=>{const i=INSIGHTS.find(x=>x.k===k);return `<span class="tag">${esc(i?i.n:'Я знаю, чего не хочу')}</span>`}).join('')}</p>`:''}
  </div>
+ ${achNewBlock(achs)}
  <div class="panel"><h2>Разбор полётов</h2>${tips.map(t=>`<p>• ${t}</p>`).join('')}</div>
  <div class="panel"><h2>Если откликнулось</h2>${ads.map(L=>`<a class="ad" data-ym="${L.u.includes('t.me')?'telegram':L.u.includes('litres')?'litres':'site'}" href="${L.u}" target="_blank" rel="noopener"><b>${esc(L.t)}</b>${esc(L.d)}</a>`).join('')}</div>
  <div class="btns mt">${B('start','Пройти путь ещё раз')}${B('coll','Коллекция',S._collNew?'+'+S._collNew+' новых за этот путь':'','alt')}${B('home','На главную','','alt')}</div>`);}
@@ -1202,7 +1237,7 @@ function debrief(){const t=[];const L=S.log;
  return t.slice(0,6);}
 function pickAds(){const gd=A().gd;const o=[LINKS.tg];o.push(['fail','impostor','critic'].includes(gd)?LINKS.books:LINKS.cons);o.push(S.sc.sh>=5||S.fails[gd]>=2?LINKS.help:o[1]===LINKS.books?LINKS.cons:LINKS.books);o.push(LINKS.sup);return [...new Set(o)];}
 
-window.__hp={get S(){return S},collGet,collStep,dailyToday,dailyStep,H,COMP,party,CARDS,cardInfo,restStep,rest2,PAR,PAR_SH,GPAR,GPAR_SH};
+window.__hp={get S(){return S},achGet,ACH,collGet,collStep,dailyToday,dailyStep,H,COMP,party,CARDS,cardInfo,restStep,rest2,PAR,PAR_SH,GPAR,GPAR_SH};
 /* вход с лендинга: play.html#go — сразу к выбору героя, #go=seeker-f — сразу за этого героя (к выбору ценностей), #go=seeker-f-sh — за его Тень, #go=shadow — выбор Тени, #continue — продолжить сохранённый путь */
 (function(){const h=location.hash;if(/^#(go|continue|daily|collection)/.test(h))history.replaceState(null,'',location.pathname);
  if(h==='#continue'&&loadSave())return H.cont();
