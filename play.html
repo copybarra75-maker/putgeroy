@@ -626,10 +626,10 @@ const fx2t=fx=>Object.entries(fx||{}).map(([k,v])=>(k==='own'?'Своё':scN(k))
 /* ================= ОТРИСОВКА ================= */
 function hud(on){const h=$('#hud');h.style.display=on?'block':'none';if(!on)return;
  const cs=Object.keys(S.comp).filter(k=>S.comp[k]==='on');
- $('#hudin').innerHTML=`<img src="${por()}" alt=""><div class="who">${esc(nm())}${isSh()?' <small style="display:inline;color:var(--sh)">(Тень)</small>':''}<small>Глава ${S.ch}/${LAST} · ${esc(chName())}</small></div>
+ $('#hudin').innerHTML=`<img src="${por()}" alt=""><div class="who">${esc(nm())}${isSh()?' <small style="display:inline;color:var(--sh)">(Тень)</small>':''}<small>${S.quick?'Быстрая партия · Один Страж':`Глава ${S.ch}/${LAST} · ${esc(chName())}`}</small></div>
  <div class="bars">${SC.map(([k,n,c,a])=>`<div class="bar"><b><span><span class="lf">${scN(k)}</span><span class="la">${k==='sh'&&isSh()?'Бр':a}</span></span><span>${S.sc[k]}</span></b><i><span style="width:${S.sc[k]*10}%;background:${c}"></span></i></div>`).join('')}</div>
  ${cs.length?`<div class="comps">${cs.map(k=>`<img src="img/${COMP[k].img}.webp" alt="${esc(COMP[k].n)}" title="${esc(COMP[k].n)}">`).join('')}</div>`:''}
- <div class="chap">${Array.from({length:LAST},(_,i)=>i+1).map(i=>`<span class="${i<S.ch?'on':i===S.ch?'now':''}"></span>`).join('')}</div>`;}
+ ${S.quick?'':`<div class="chap">${Array.from({length:LAST},(_,i)=>i+1).map(i=>`<span class="${i<S.ch?'on':i===S.ch?'now':''}"></span>`).join('')}</div>`}`;}
 function chName(){const c=CH[S.ch];return c.map&&S.loc?LOCS[S.loc].n:c.n}
 function chBg(){const c=CH[S.ch];return 'img/'+(c.map?'l/'+S.loc:c.bg)+'.webp'}
 function scene(img,cap,l,r){return `<div class="scene"><img class="bgi" src="${img}" alt="${esc(cap||'')}">${cap?`<div class="cap">${esc(cap)}</div>`:''}${l?`<img class="por l" src="${l}" alt="">`:''}${r?`<img class="por r" src="${r}" alt="">`:''}</div>`}
@@ -645,7 +645,7 @@ function title(){hud(false);const seen=endsSeen();const sv=loadSave();
  <p>За 40 минут ты пройдёшь путь героя: найдёшь свои ценности, выберешь цель и встретишься со страхами, которые обычно решают за тебя. Здесь их можно победить — и забрать приём с собой в жизнь.</p>
  <ul class="sell"><li><b>12 архетипов.</b> Узнай, какой герой ведёт тебя по жизни и какая у него Тень. А можно сыграть и за саму Тень: идти к своей цели в броне и с тёмными приёмами.</li><li><b>Стражи-страхи.</b> Провал, отвержение, самозванец, внутренний критик — и рабочие техники из КПТ, ACT, коучинга и других направлений.</li><li><b>8 финалов и разбор.</b> В конце игра покажет, где ты шёл к своей цели, а где — к чужой.</li></ul>
  <p class="mut">Игру придумал практикующий КПТ-психолог Андрей Петрушин. Бесплатно, без регистрации, работает на телефоне, прогресс сохраняется.</p>
- <div class="btns">${sv?B('cont','Продолжить путь',`${esc(svName(sv))}, глава ${sv.ch} из ${LAST}`):''}${B('start',sv?'Новый путь':'Начать свой путь — бесплатно','',sv?'alt':'')}</div>
+ <div class="btns">${sv?B('cont','Продолжить путь',`${esc(svName(sv))}, глава ${sv.ch} из ${LAST}`):''}${B('start',sv?'Новый путь':'Начать свой путь — бесплатно','',sv?'alt':'')}${B('quick','Быстрая партия: один Страж','5 минут, случайный герой','alt')}</div>
  ${dailyBlock()}${collBlock()}
  ${seen.length?(()=>{const h=seen.filter(k=>!k.startsWith('sh:')),d=seen.filter(k=>k.startsWith('sh:')).map(k=>k.slice(3));return `<p class="mt mut">Открытые финалы героя: ${h.length} из 8${d.length?` · Тени: ${d.length} из 9`:''}</p><div class="ends">${h.map(k=>`<span class="tag">${esc(ENDS[k].n)}</span>`).join('')}${d.map(k=>`<span class="tag" style="background:var(--sh);color:#fff">${esc(ENDS_SH[k].n)}</span>`).join('')}</div>`})():''}</div></div>`);}
 /* ================= ПРИТЧА И КАРТА ДНЯ =================
@@ -808,6 +808,30 @@ H.shr=async m=>{if(!SHARE&&m!=='tg')return;goal('share',{method:m});
  else if(m==='tg'){const t=SHARE?SHARE.info.text:'Я прошёл «Путь героя». А какой герой ты?';window.open('https://t.me/share/url?url='+encodeURIComponent(SHARE_URL)+'&text='+encodeURIComponent(t),'_blank','noopener')}};
 function shareBlock(){return `<div class="panel" id="sharebox"><h2>Поделись своим путём</h2><p class="mut">Картинка для сторис и чатов: твой архетип, финал и ценности. Друзья узнают, какой ты герой, и смогут пройти свой путь.</p>
  <img class="shimg" alt="Картинка с результатом" hidden><div class="btns" hidden>${B('shr:native','Поделиться')}${B('shr:tg','Отправить в Telegram','','alt')}${B('shr:dl','Скачать картинку','','alt')}</div></div>`}
+/* ================= БЫСТРЫЙ РЕЖИМ «ОДИН СТРАЖ» =================
+   Партия на 5 минут: случайный герой, его главный Страж, один бой (совет → раунды). Сейв основной игры не трогается.
+   Вход: кнопка на заставке и play.html#quick (для рекламы). */
+function quickStart(){const a=R(ARCH),gg=Math.random()<.5?'m':'f';S=newState();S.quick=true;S.arch=a.k;S.g=gg;S.str=a.s.slice();S.weak=a.w.slice();for(const k in a.st)S.sc[k]=clamp(S.sc[k]+a.st[k],0,10);
+ S.ch=4;S.g4=a.gd;S.sc.en=Math.max(S.sc.en,6);S.hand=['sig_'+a.k].concat(shuffle(START_POOL).slice(0,4));S.vals=[];goal('quick_play',{arch:a.k});quickIntro();}
+function quickIntro(){hud(false);const a=A(),G=GUARD[a.gd];
+ view(`${scene('img/'+G.img+'.webp','Один Страж',por(),null)}<div class="panel"><h2>${esc(nm())} против Стража</h2>
+ <p>Сегодня ты — <b>${esc(nm())}</b>. ${esc(gt(a.q))}</p>
+ <p>Перед тобой твой главный страх: <b>${esc(G.n)}</b>. ${esc(G.look)}</p>
+ <div class="say"><b>${esc(G.n)}:</b> ${esc(G.ph[0])}</div>
+ <p>В руке 5 техник из психологии: дар твоего архетипа и ещё четыре. Выбери, кого из внутренних голосов послушать, и ответь Стражу. Партия займёт минут пять.</p>
+ <div class="btns">${B('qgo','В бой')}${B('home','На главную','','alt')}</div></div>`);}
+H.qgo=()=>gparStep();
+H.quick=()=>quickStart();
+function quickEnd(){const k=S.g4,G=GUARD[k],w=!!S.passed[S.ch];hud(false);collSync();goal('quick_end',{res:w?'win':'lose'});
+ const best=G.best.filter(c=>CARDS[c]).slice(0,3).map(c=>CARDS[c].n);const L=S.log[S.log.length-1]||{cards:[]};const used=L.cards.filter(c=>CARDS[c]);
+ const hit=used.find(c=>isBest(c,k));
+ view(`${scene('img/'+G.img+'.webp',w?'Получилось!':'Не в этот раз',por())}<div class="panel"><h2>${w?'Страж отступил':'Страж оказался сильнее. Пока'}</h2>
+ <p>${w?esc(G.n)+' пропускает тебя. Страхи редко исчезают совсем, зато часто отходят в сторону, когда им отвечают.':'Это был один бой из целого пути. В полной игре есть привалы, спутники и время, чтобы подготовиться.'}</p>
+ ${used.length?`<p>Твои техники: ${used.map(c=>`<span class="tag ${isBest(c,k)?'s':''}">${esc(CARDS[c].n)}</span>`).join('')}</p>`:''}
+ <p>${hit?`«${esc(CARDS[hit].n)}» — точное попадание: против этого Стража она работает в 1,5 раза сильнее.`:`Против Стража «${esc(G.n)}» лучше всего работают: ${best.map(esc).join(', ')}.`}</p></div>
+ <div class="panel"><h2>Это была одна глава из двенадцати</h2><p>В полном пути — свои ценности и цель, 16 спутников, 104 карты техник, встреча со своей Тенью и 8 финалов с разбором. Около 40 минут, прогресс сохраняется.</p>
+ <div class="btns">${B('qfull','Пройти полный путь за этого героя',esc(nm()))}${B('quick','Ещё один Страж','другой герой','alt')}${B('home','На главную','','alt')}</div></div>`);}
+H.qfull=()=>{const a=S.arch,gg=S.g;goal('quick_full');S=newState();goal('start',{mode:'hero',from:'quick'});S.arch=a;H.gen(gg);};
 H.cont=()=>{S=loadSave();if(!S)return title();parStep();};
 H.start=()=>{goal('start');const m=S&&S.mode;S=newState();if(m==='shadow')S.mode=m;pickArch();};
 const SH_ABOUT='Путь Тени: цель та же — твоя, из твоих ценностей. Только идёшь ты к ней Тенью: в броне и с тёмными приёмами, которые бьют сильно и ничего не стоят. Но каждый приём делает броню толще, а с толстой бронёй до своей цели не дойти — только до башни. Стражи — твои старые знакомые: из этих страхов ты когда-то и вырос(ла). У Тени тоже есть своя Тень — это её светлый архетип, тот, кем ты был(а) до брони. В Пещере он ждёт тебя. Его нельзя победить, только впустить, и дальше к цели идти вместе.';
@@ -1197,7 +1221,7 @@ H.bypass=()=>{add({br:-1,sh:1});S.chLog.push('Обход: '+gName(guardKey()));i
 H.night=()=>nightStep();
 
 /* ================= НОЧЬ И ПРИВАЛ ================= */
-function nightStep(){S.step='night';const bad=S.sc.sh>=5;hud(true);if(moralStep())return;
+function nightStep(){if(S.quick)return quickEnd();S.step='night';const bad=S.sc.sh>=5;hud(true);if(moralStep())return;
  if(bad){S._dream=null;view(`${scene(chBg(),'Ночь',null,spor())}<div class="panel">${flush()}
  <p>${isSh()?`Снится сон без чудовищ: лабиринт, а в конце каждого коридора стоит ${esc(shn())} и протягивает тебе руку. Почему-то это страшнее любого кошмара.`:`Снится кошмар: лабиринт, а в конце каждого коридора стоит ${esc(shn())} и ждёт. Шаги всё ближе.`}</p>
  <div class="btns">${B('dream:look',isSh()?'Взять за руку':'Посмотреть в лицо',shT('Тень −1, Смелость +1'))}${B('dream:wake','Проснуться',S.ins.includes('feel')?'просто проснуться':'Энергия −1','alt')}</div></div>`);return}
@@ -1246,7 +1270,7 @@ function finale(){const own=S.own;let e;const helpedAll=S.helped>=2||S.qdone.inc
  /* у Тени главное — своя цель; встреча с Тенью — утешительный финал, если до цели не дошёл */
  else if(isSh()&&S.acceptShadow&&S.sc.sh<=3&&!S.sold)e='shadow';
  else e='path';ending(e);}
-function ending(e){const E=isSh()?ENDS_SH[e]:ENDS[e];goal('finale',{end:endsKey(e)});hud(false);collSync();
+function ending(e){if(S.quick)return quickEnd();const E=isSh()?ENDS_SH[e]:ENDS[e];goal('finale',{end:endsKey(e)});hud(false);collSync();
  try{const s=endsSeen();if(!s.includes(endsKey(e))){s.push(endsKey(e));localStorage.setItem('hero-path-ends',JSON.stringify(s))}}catch(x){}
  try{localStorage.removeItem('hero-path-save')}catch(x){}
  const img=e==='shadow'&&!isSh()?spor():por();const bg=e==='comfort'?'bg/ch2':e==='burn'?'l/swamp':S.reached?'bg/ch7':'bg/ch8';
@@ -1292,12 +1316,13 @@ function pickAds(){const gd=A().gd;const o=[LINKS.tg];o.push(['fail','impostor',
 
 window.__hp={get S(){return S},shareCard,shareInfo,achGet,ACH,collGet,collStep,dailyToday,dailyStep,H,COMP,party,CARDS,cardInfo,restStep,rest2,PAR,PAR_SH,GPAR,GPAR_SH};
 /* вход с лендинга: play.html#go — сразу к выбору героя, #go=seeker-f — сразу за этого героя (к выбору ценностей), #go=seeker-f-sh — за его Тень, #go=shadow — выбор Тени, #continue — продолжить сохранённый путь */
-(function(){const h=location.hash;if(/^#(go|continue|daily|collection)/.test(h))history.replaceState(null,'',location.pathname);
+(function(){const h=location.hash;if(/^#(go|continue|daily|collection|quick)/.test(h))history.replaceState(null,'',location.pathname);
  if(h==='#continue'&&loadSave())return H.cont();
  const m=h.match(/^#go=([a-z]+)(?:-([mf]))?(-sh)?$/);
  if(m&&ARCH.some(a=>a.k===m[1])){S=newState();if(m[3])S.mode='shadow';goal('start',{mode:S.mode});H.arch(m[1]);if(m[2])H.gen(m[2]);return;}
  if(h==='#go=shadow'){S=newState();S.mode='shadow';goal('start',{mode:'shadow'});return pickArch();}
  if(h==='#daily')return dailyStep();
+ if(h==='#quick')return quickStart();
  if(h==='#collection')return collStep();
  if(h==='#go'&&!loadSave())return H.start();title();})();
 }
