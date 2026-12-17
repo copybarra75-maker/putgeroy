@@ -116,6 +116,10 @@ input[type=range]{width:100%;max-width:420px;accent-color:var(--hot)}
 .comps{display:flex;gap:4px}.comps img{width:32px;height:42px;object-fit:cover;border:2px solid var(--line);border-radius:6px}
 @media(max-width:760px){.hud .bars{order:3;flex:1 1 100%}.hud .comps{margin-left:auto}.hud .comps img{width:26px;height:34px}.hud .chap{order:4}}
 .lead{font-size:1.25em;font-weight:800;line-height:1.3;margin:.2em 0 .6em}.sell{padding-left:1.1em;margin:.6em 0}.sell li{margin:.35em 0}
+.daily-note{font-weight:700;color:light-dark(#8a6400,#ffd35a)}.daily{border:3px solid #d9a400;box-shadow:3px 3px 0 #d9a400;margin-top:14px}.daily .tl{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:0 0 4px}
+.dcard{max-width:340px;margin:8px 0 14px;border:3px solid #d9a400;border-radius:16px;padding:18px 18px 20px;background:light-dark(#fff1b8,#4d3d0c);box-shadow:5px 5px 0 #d9a400;display:flex;flex-direction:column;gap:6px}.dcard b{font-size:1.35em}.dcard .sch{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;opacity:.8}
+.dcard.flip{animation:dflip .9s ease-out both}@keyframes dflip{0%{transform:perspective(700px) rotateY(180deg);opacity:.2}60%{transform:perspective(700px) rotateY(-12deg);opacity:1}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.dcard.flip{animation:none}}
 </style>
 </head>
 <body>
@@ -637,7 +641,45 @@ function title(){hud(false);const seen=endsSeen();const sv=loadSave();
  <ul class="sell"><li><b>12 архетипов.</b> Узнай, какой герой ведёт тебя по жизни и какая у него Тень. А можно сыграть и за саму Тень: идти к своей цели в броне и с тёмными приёмами.</li><li><b>Стражи-страхи.</b> Провал, отвержение, самозванец, внутренний критик — и рабочие техники из КПТ, ACT, коучинга и других направлений.</li><li><b>8 финалов и разбор.</b> В конце игра покажет, где ты шёл к своей цели, а где — к чужой.</li></ul>
  <p class="mut">Игру придумал практикующий КПТ-психолог Андрей Петрушин. Бесплатно, без регистрации, работает на телефоне, прогресс сохраняется.</p>
  <div class="btns">${sv?B('cont','Продолжить путь',`${esc(svName(sv))}, глава ${sv.ch} из ${LAST}`):''}${B('start',sv?'Новый путь':'Начать свой путь — бесплатно','',sv?'alt':'')}</div>
+ ${dailyBlock()}
  ${seen.length?(()=>{const h=seen.filter(k=>!k.startsWith('sh:')),d=seen.filter(k=>k.startsWith('sh:')).map(k=>k.slice(3));return `<p class="mt mut">Открытые финалы героя: ${h.length} из 8${d.length?` · Тени: ${d.length} из 9`:''}</p><div class="ends">${h.map(k=>`<span class="tag">${esc(ENDS[k].n)}</span>`).join('')}${d.map(k=>`<span class="tag" style="background:var(--sh);color:#fff">${esc(ENDS_SH[k].n)}</span>`).join('')}</div>`})():''}</div></div>`);}
+/* ================= ПРИТЧА И КАРТА ДНЯ =================
+   Раз в сутки (по местному времени) открывается притча и карта-совет; одинаковые для всех игроков в этот день.
+   Серия дней подряд даёт бонус в партии, начатой в день, когда притча открыта: карта дня — в стартовой руке, 3+ дней — Энергия +1, 7+ — ещё Ясность +1. */
+const dayStr=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dayNum=s=>Math.round(Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5);
+const hashN=n=>{n=(n^61)^(n>>>16);n=Math.imul(n,9);n^=n>>>4;n=Math.imul(n,0x27d4eb2d);n^=n>>>15;return n>>>0};
+function dailyGet(){try{return JSON.parse(localStorage.getItem('hero-path-daily')||'null')||{}}catch(e){return{}}}
+function dailyPool(){const p=[];for(const k in PAR)p.push({t:PAR[k].p,m:PAR[k].w});for(const k in GPAR)p.push({t:GPAR[k],m:null,g:k});return p}
+const DAILY_CARDS=()=>Object.keys(CARDS).filter(k=>!CARDS[k].dark&&!CARDS[k].sig);
+function dailyToday(){const s=dayStr(),n=dayNum(s),P=dailyPool(),C=DAILY_CARDS();return{day:s,par:P[hashN(n)%P.length],card:C[hashN(n*7+3)%C.length]}}
+/* серия: если последний раз открывали вчера — +1, сегодня — без изменений, иначе заново с 1 */
+function dailyStreak(d){d=d||dailyGet();if(!d.last)return 0;const t=dayNum(dayStr());const l=dayNum(d.last);return t-l<=1?(d.streak||0):0}
+const dailyOpenedToday=()=>dailyGet().last===dayStr();
+function dailyBonusText(st){const b=['карта дня в стартовой руке'];if(st>=3)b.push('Энергия +1');if(st>=7)b.push('Ясность +1');return b.join(', ')}
+const dni=n=>n%10===1&&n%100!==11?'день':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'дня':'дней';
+function dailyBlock(){const d=dailyGet(),st=dailyStreak(d),op=d.last===dayStr();
+ const nx=st>=7?'':st>=3?` До бонуса «Ясность +1» — ещё ${7-st} ${dni(7-st)}.`:` До бонуса «Энергия +1» — ещё ${3-st} ${dni(3-st)}.`;
+ return `<div class="daily panel"><p class="tl">Притча и карта дня</p>${op?`<p>Сегодня открыто: «${esc(CARDS[dailyToday().card].n)}». ${st>1?`<b>🔥 ${st} ${dni(st)} подряд.</b>`:''} Бонус в новой партии сегодня: ${dailyBonusText(st)}.${op?nx:''}</p>${B('daily','Перечитать притчу дня','','alt')}`
+ :`<p>Каждый день — новая притча и техника-совет. ${st?`<b>🔥 Серия: ${st} ${dni(st)}.</b> Загляни сегодня, чтобы не прервать.`:'Заходи каждый день: серия дней даёт бонусы в игре.'}</p>${B('daily','Открыть притчу дня','')}`}</div>`}
+function dailyStep(){hud(false);const T=dailyToday();let d=dailyGet();const fresh=d.last!==T.day;
+ if(fresh){const st=dailyStreak(d)+1;d={last:T.day,streak:st,best:Math.max(d.best||0,st),days:(d.days||0)+1,cards:[...new Set((d.cards||[]).concat(T.card))].slice(-200)};try{localStorage.setItem('hero-path-daily',JSON.stringify(d))}catch(e){}goal('daily_open',{streak:st})}
+ const st=d.streak,c=CARDS[T.card];
+ view(`<h2>Притча дня</h2><p class="mut">${new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long'})}${st>1?` · 🔥 ${st} ${dni(st)} подряд`:''}</p>
+ ${parBox(T.par.t)}${T.par.m?`<div class="moral"><p class="tl">Вывод</p><p>${esc(gt(T.par.m))}</p></div>`:''}
+ <h2 class="mt">Карта дня</h2><p class="mut">Техника, которую стоит попробовать сегодня, хотя бы один раз.</p>
+ <div class="dcard${fresh?' flip':''}"><span class="sch">${esc(c.sc)}</span><b>${esc(c.n)}</b><span>${esc(gt(c.t))}</span></div>
+ ${cardInfo(T.card).replace('похожий на этого Стража, попробуй ответить ему так же','который пугает или ругает, попробуй ответить ему этой техникой')}
+ <div class="panel"><p><b>Бонус сегодня:</b> ${dailyBonusText(st)}. ${fresh&&st===1&&(d.days||0)>1?'Серия началась заново — ничего, главное, что ты вернул'+g('ся','ась')+'.':''}</p>
+ <p class="mut">Лучшая серия: ${d.best} ${dni(d.best)}. Притча и карта обновляются в полночь.</p></div>
+ <div class="btns">${B('start','Начать путь с бонусом')}${B('home','На главную','','alt')}</div>`);}
+H.daily=()=>dailyStep();
+/* бонус серии — в новую партию, если притча дня открыта сегодня; вызывается после выбора облика (стартовая рука уже собрана) */
+function dailyApply(){if(!dailyOpenedToday()||S.daily)return;const st=dailyStreak(),T=dailyToday();S.daily={day:T.day,streak:st};
+ let k=T.card;if(isSh()){k=DARK.find(x=>CARDS[x].tw===T.card&&!CARDS[x].sig)||null}
+ if(k&&S._offer&&!S._offer.includes(k))S._offer.splice(1,1,k);S._dk=k;
+ const fx={};if(st>=3)fx.en=1;if(st>=7)fx.cl=1;if(Object.keys(fx).length)add(fx);
+ toast('Бонус притчи дня'+(st>1?` (🔥 ${st} ${dni(st)})`:'')+': '+(k?'карта «'+CARDS[k].n+'» в стартовой руке':'')+(fx.en?', Энергия +1':'')+(fx.cl?', Ясность +1':''));}
 H.cont=()=>{S=loadSave();if(!S)return title();parStep();};
 H.start=()=>{goal('start');const m=S&&S.mode;S=newState();if(m==='shadow')S.mode=m;pickArch();};
 const SH_ABOUT='Путь Тени: цель та же — твоя, из твоих ценностей. Только идёшь ты к ней Тенью: в броне и с тёмными приёмами, которые бьют сильно и ничего не стоят. Но каждый приём делает броню толще, а с толстой бронёй до своей цели не дойти — только до башни. Стражи — твои старые знакомые: из этих страхов ты когда-то и вырос(ла). У Тени тоже есть своя Тень — это её светлый архетип, тот, кем ты был(а) до брони. В Пещере он ждёт тебя. Его нельзя победить, только впустить, и дальше к цели идти вместе.';
@@ -709,7 +751,7 @@ H.gen=x=>{delete S._qr;S.g=x;const a=A();S.str=a.s.slice();S.weak=a.w.slice();fo
  const sig=(isSh()?'dk_':'sig_')+a.k;const pool=isSh()?DARK.filter(k=>START_POOL.includes(CARDS[k].tw)):START_POOL;
  S.hand=[];S._offer=[sig].concat(shuffle(pool).slice(0,9),['J:l','J:d']);S._pick=[0];S._jrev={};
  if(isSh()){S.sc.sh=5;S.sc.br=clamp(S.sc.br+2,0,10);S.sc.sup=clamp(S.sc.sup-2,1,10);}
- pickVals();};
+ dailyApply();pickVals();};
 const GROW=[['G','Goal — цель'],['R','Reality — где ты сейчас'],['O','Obstacles и Options — что мешает и что у тебя есть'],['W','Will — решение действовать']];
 function techGrow(i,txt){return `<div class="tech"><p class="tl">Техника: модель GROW из коучинга</p><div class="steps">${GROW.map((x,j)=>`<span class="${j===i?'on':''}">${j<i?'✓ ':''}${x[1]}</span>`).join('')}</div><p>${txt}</p></div>`}
 function pickVals(){const ks=Object.keys(VALUES);view(`<h2>Выбери 3 ценности, которые ведут тебя</h2>
@@ -733,13 +775,14 @@ function obstStep(){const a=A();
  <p>Он встретит тебя на Пороге, в главе 4, и ещё раз — когда будет хуже всего.${isSh()?' Вы давно знакомы: именно из этого страха ты когда-то и вырос'+g('','ла')+'.':''} А пока собери стартовую руку.</p>
  <h3>Собери стартовую руку: выбери 4 карты из 12</h3>
  <p class="mut">${isSh()?'Золотая рамка — твой фирменный тёмный приём: бьёт по этому Стражу сильнее всего. Тёмные приёмы бесплатные, но каждый раз Броня +1. Откажешься от фирменного приёма на привале — вернётся дар твоего светлого архетипа.':'Золотая карта — дар твоего архетипа: против этого Стража она бьёт в 1,5 раза сильнее.'} Джокер — кот в мешке: карта откроется, когда возьмёшь его. Нажми на карту — ниже появится описание техники. Выбрано: <b>${S._pick.length} из 4</b>.</p>
+ ${S.daily&&S._dk?`<p class="daily-note">☀ «${esc(CARDS[S._dk].n)}» — карта дня, бонус за притчу дня${S.daily.streak>=3?` и серию 🔥 ${S.daily.streak} ${dni(S.daily.streak)}: Энергия +1${S.daily.streak>=7?', Ясность +1':''} уже начислены`:''}.</p>`:''}
  <div class="cards hpick">${S._offer.map((k,i)=>ocard(i)).join('')}</div>
  ${S._hpLast&&CARDS[S._hpLast]?cardInfo(S._hpLast):''}
  <div class="btns">${B('hstart','Начать путь',S._pick.length<4?'выбери ещё '+(4-S._pick.length):'',S._pick.length===4?'':'alt',S._pick.length!==4)}</div></div>`);}
 /* карта в выборе стартовой руки: джокер рубашкой вверх, пока его не взяли */
 function ocard(i){let k=S._offer[i];const on=S._pick.includes(i);
  if(k.startsWith('J:')&&!S._jrev[i]){const d=k==='J:d';return `<button class="tc jk ${d?'dark':''} ${on?'pk':''}" data-a="hp:${i}"><span class="sc">?</span><b>🃏 ${d?'Тёмный':'Светлый'} джокер</b><small>${d?'Случайный приём из колоды Тени':'Случайная техника из колоды героя'}</small><small>откроется, когда возьмёшь</small></button>`}
- if(S._jrev[i])k=S._jrev[i];return tcard(k,false,false,false,!!S._jrev[i]).replace('class="tc ','class="tc '+(on?'pk ':'')).replace('data-a="card:'+k+'"','data-a="hp:'+i+'"');}
+ if(S._jrev[i])k=S._jrev[i];return tcard(k,false,false,false,!!S._jrev[i]).replace('class="tc ','class="tc '+(on?'pk ':'')).replace('data-a="card:'+k+'"','data-a="hp:'+i+'"').replace('<b>',k===S._dk?'<b>☀ ':'<b>');}
 H.hp=i=>{i=+i;const j=S._pick.indexOf(i);S._hpLast=null;if(j>=0)S._pick.splice(j,1);else if(S._pick.length<4){S._pick.push(i);const k=S._offer[i];
   if(k.startsWith('J:')&&!S._jrev[i]){const d=k==='J:d';const taken=S._offer.concat(Object.values(S._jrev));const pool=Object.keys(CARDS).filter(x=>!!CARDS[x].dark===d&&!CARDS[x].sig&&!taken.includes(x));S._jrev[i]=R(pool);toast((d?'Тёмный':'Светлый')+' джокер: «'+CARDS[S._jrev[i]].n+'»')}S._hpLast=S._jrev[i]||k;}
  else toast('Уже 4 карты: сними одну, чтобы взять другую');obstStep();};
@@ -1116,13 +1159,14 @@ function debrief(){const t=[];const L=S.log;
  return t.slice(0,6);}
 function pickAds(){const gd=A().gd;const o=[LINKS.tg];o.push(['fail','impostor','critic'].includes(gd)?LINKS.books:LINKS.cons);o.push(S.sc.sh>=5||S.fails[gd]>=2?LINKS.help:o[1]===LINKS.books?LINKS.cons:LINKS.books);o.push(LINKS.sup);return [...new Set(o)];}
 
-window.__hp={get S(){return S},H,COMP,party,CARDS,cardInfo,restStep,rest2,PAR,PAR_SH,GPAR,GPAR_SH};
+window.__hp={get S(){return S},dailyToday,dailyStep,H,COMP,party,CARDS,cardInfo,restStep,rest2,PAR,PAR_SH,GPAR,GPAR_SH};
 /* вход с лендинга: play.html#go — сразу к выбору героя, #go=seeker-f — сразу за этого героя (к выбору ценностей), #go=seeker-f-sh — за его Тень, #go=shadow — выбор Тени, #continue — продолжить сохранённый путь */
-(function(){const h=location.hash;if(/^#(go|continue)/.test(h))history.replaceState(null,'',location.pathname);
+(function(){const h=location.hash;if(/^#(go|continue|daily)/.test(h))history.replaceState(null,'',location.pathname);
  if(h==='#continue'&&loadSave())return H.cont();
  const m=h.match(/^#go=([a-z]+)(?:-([mf]))?(-sh)?$/);
  if(m&&ARCH.some(a=>a.k===m[1])){S=newState();if(m[3])S.mode='shadow';goal('start',{mode:S.mode});H.arch(m[1]);if(m[2])H.gen(m[2]);return;}
  if(h==='#go=shadow'){S=newState();S.mode='shadow';goal('start',{mode:'shadow'});return pickArch();}
+ if(h==='#daily')return dailyStep();
  if(h==='#go'&&!loadSave())return H.start();title();})();
 }
 </script>
