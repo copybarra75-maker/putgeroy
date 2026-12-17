@@ -133,6 +133,7 @@ input[type=range]{width:100%;max-width:420px;accent-color:var(--hot)}
 @media(prefers-reduced-motion:reduce){#app.vin,.scene.shake,.scene.hitfx::after{animation:none}.tc.on{transform:none}}
 .diary h3{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}.diary p,.diary li{max-width:70ch}.diary ul{margin:.2em 0 .6em;padding-left:1.2em}
 @media print{body{background:#fff;color:#000}.hud,#sndui,.noprint{display:none!important}.diary{border:0;box-shadow:none}}
+.refl{max-width:70ch;border-left:6px solid var(--sea);padding:4px 0 4px 14px;margin:.4em 0 1em}.refl .tl{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:0 0 4px}.refl textarea{width:100%;box-sizing:border-box;font:16px/1.4 Rubik,sans-serif;border:3px solid var(--line);border-radius:12px;padding:10px;background:var(--card);color:var(--ink);resize:vertical}
 </style>
 </head>
 <body>
@@ -918,6 +919,29 @@ H.dsave=async m=>{const d=diaryGet()[DIARY_I];if(!d)return;goal('diary_save',{m}
  if(m==='txt'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));a.download='dnevnik-geroya.txt';document.body.appendChild(a);a.click();a.remove();}
  else if(m==='print')window.print();
  else if(m==='copy'){try{await navigator.clipboard.writeText(txt);toast('Текст дневника скопирован')}catch(e){toast('Не получилось скопировать. Попробуй «Скачать»')}const el=document.querySelector('.diary');if(el)el.insertAdjacentHTML('afterbegin',flush())}};
+/* ================= ВОПРОСЫ К СЕБЕ =================
+   После вывода главы — вопрос «А у тебя как?» с полем для заметки. Ответы (S.refl) попадают в дневник героя.
+   Ничего не отправляется наружу: заметки живут только в браузере игрока. */
+const REFQ={
+ 1:['Какой «зов» ты слышишь в жизни сейчас, но откладываешь ответ?','Что ты давно хочешь сделать, но ждёшь знака погромче?'],
+ 2:['Какой у тебя «диван»: что удобнее всего делать вместо важного?','Что ты теряешь, когда остаёшься в привычном?'],
+ 3:['Кто в твоей жизни был наставником, хотя бы на один разговор?','Чему ты сейчас готов(а) учиться, если разрешишь себе не знать?'],
+ 4:['Какой порог ты сейчас стоишь и не переходишь?','Что самое плохое случится, если шагнуть? А что тогда?'],
+ forest:['В чём ты сомневаешься в себе чаще всего? Чей это голос?'],
+ swamp:['Что ты откладываешь уже дольше месяца? Какой самый маленький шаг можно сделать завтра?'],
+ city:['Чьи ожидания ты несёшь как свои? Что из этого действительно твоё?'],
+ fair:['Ради чьих аплодисментов ты стараешься? Что бы ты делал(а), если бы никто не смотрел?'],
+ desert:['К кому ты можешь обратиться, когда тяжело? Когда ты это делал(а) в последний раз?'],
+ tower:['Что ты пытаешься контролировать, хотя это от тебя не зависит?'],
+ 8:['Вспомни своё «падение». Что оно тебе дало, кроме боли?','Что ты говоришь себе после неудачи? Сказал(а) бы ты так другу?'],
+ 9:['Какую свою черту ты прячешь от других? От чего она тебя когда-то защищала?'],
+ 10:['Какая награда сделала бы тебя живее, а не тяжелее?'],
+ 11:['Чего ты боишься потерять из того, что уже есть?'],
+ 12:['Что изменилось бы в твоём обычном дне, если бы ты шёл(шла) к своей цели?','Какой один шаг к своей цели ты сделаешь на этой неделе?']};
+function reflQ(){const k=parKey();const a=REFQ[k];if(!a)return null;S._rq=S._rq||{};if(!(S.ch in S._rq))S._rq[S.ch]=Math.floor(Math.random()*a.length);return gt(a[S._rq[S.ch]%a.length])}
+function reflBox(){const q=reflQ();if(!q)return '';return `<div class="refl"><p class="tl">А у тебя как?</p><p><b>${esc(q)}</b></p><textarea id="reflA" rows="3" maxlength="600" placeholder="Можно пару слов. Заметка останется только у тебя и попадёт в дневник героя."></textarea></div>`}
+H.reflok=skip=>{const el=document.getElementById('reflA');const a=el&&!skip?el.value.trim():'';S.refl=S.refl||[];
+ if(a){S.refl=S.refl.filter(r=>r.ch!==S.ch);S.refl.push({ch:S.ch,q:reflQ(),a});goal('reflection',{ch:S.ch});toast('Записано в дневник')}nightStep();};
 H.cont=()=>{S=loadSave();if(!S)return title();parStep();};
 H.start=()=>{goal('start');const m=S&&S.mode;S=newState();if(m==='shadow')S.mode=m;pickArch();};
 const SH_ABOUT='Путь Тени: цель та же — твоя, из твоих ценностей. Только идёшь ты к ней Тенью: в броне и с тёмными приёмами, которые бьют сильно и ничего не стоят. Но каждый приём делает броню толще, а с толстой бронёй до своей цели не дойти — только до башни. Стражи — твои старые знакомые: из этих страхов ты когда-то и вырос(ла). У Тени тоже есть своя Тень — это её светлый архетип, тот, кем ты был(а) до брони. В Пещере он ждёт тебя. Его нельзя победить, только впустить, и дальше к цели идти вместе.';
@@ -1089,7 +1113,7 @@ function gparStep(){const k=guardKey();const t=(isSh()?GPAR_SH:GPAR)[k];if(!t)re
  view(`${scene(chBg(),`Впереди: ${gName(k)}`,por(),gImg(k))}<div class="panel">${flush()}${parBox(t)}<div class="btns">${B('gpok','Продолжить')}</div></div>`);}
 H.gpok=()=>councilStep();
 function moralStep(){if(S._morCh===S.ch)return false;const P=(isSh()?PAR_SH:PAR)[parKey()];S._morCh=S.ch;if(!P)return false;const w=!!S.passed[S.ch];S.step='moral';hud(true);
- view(`${scene(chBg(),w?'Получилось':'Не в этот раз',por())}<div class="panel">${flush()}<div class="moral"><p class="tl">Вывод</p><p>${esc(gt(w?P.w:P.l))}</p></div><div class="btns">${B('night','Продолжить')}</div></div>`);return true;}
+ view(`${scene(chBg(),w?'Получилось':'Не в этот раз',por())}<div class="panel">${flush()}<div class="moral"><p class="tl">Вывод</p><p>${esc(gt(w?P.w:P.l))}</p></div>${reflBox()}<div class="btns">${reflQ()?B('reflok','Записать и дальше')+B('reflok:1','Пропустить','','alt'):B('night','Продолжить')}</div></div>`);return true;}
 
 
 /* ================= ГЛАВА ================= */
