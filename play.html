@@ -91,7 +91,7 @@ button{font:inherit;cursor:pointer}
 .tc .sc{position:absolute;right:8px;top:6px;font-size:12px;font-weight:800}
 .tc.best{outline:3px dashed var(--good)}
 .tc b{padding-right:34px}.pick{display:flex;flex-direction:column;justify-content:flex-start}
-.tc.sig{border-color:#d9a400;box-shadow:3px 3px 0 #d9a400}.tc.dark{background:light-dark(#e9dcf7,#3a2550)}.tc.dark.on{background:var(--acc);color:#1b1b2b}
+.tc.sig{border-color:#d9a400;box-shadow:3px 3px 0 #d9a400;background:light-dark(#fff1b8,#4d3d0c)}.tc.dark.sig{background:light-dark(#f3e3a8,#4a3214)}.tc.sig.on{background:var(--acc)}.tc.jk{border-style:dashed}.tc.pk{outline:4px solid var(--good);outline-offset:2px;padding-bottom:30px}.tc.pk::after{content:'✓ в руке';position:absolute;left:10px;bottom:7px;font-size:12px;font-weight:800;background:var(--good);color:#fff;border-radius:6px;padding:2px 7px}@media(max-width:560px){.cards.hpick{grid-template-columns:1fr 1fr}.cards.hpick .tc small:nth-of-type(1){display:none}.cards.hpick .tc b{padding-right:22px;hyphens:auto;overflow-wrap:anywhere}}.tc.dark{background:light-dark(#e9dcf7,#3a2550)}.tc.dark.on{background:var(--acc);color:#1b1b2b}
 .mode{display:inline-flex;border:3px solid var(--line);border-radius:999px;overflow:hidden;margin:6px 0 4px}.mode button{font:800 15px Rubik;border:0;padding:9px 18px;background:var(--card);color:var(--ink);cursor:pointer}.mode button[aria-pressed=true]{background:var(--acc);color:#1b1b2b}.mode button.shm[aria-pressed=true]{background:var(--sh);color:#fff}
 .qtabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;max-width:640px}.qtabs button{font:800 16px/1.25 Rubik;min-height:56px;padding:10px 14px;border:3px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:3px 3px 0 var(--line);cursor:pointer;text-align:center}.qtabs button small{display:block;font-weight:600;font-size:13px;color:var(--mut)}.qtabs button[aria-pressed=true]{background:var(--acc);color:#1b1b2b}.qtabs button[aria-pressed=true] small{color:#333}
 .qbar{height:10px;border:2px solid var(--line);border-radius:99px;background:var(--card);overflow:hidden;margin:6px 0 12px}.qbar i{display:block;height:100%;background:var(--acc);transition:width .3s}
@@ -615,8 +615,10 @@ H.arch=k=>{S.arch=k;const a=A();const sh=isSh();const im=sh?'s':'h';const nn=x=>
  ${sh?`<h3>Твоя Тень</h3><p><b>${esc(a.n[0])}</b>: ${esc(a.q)}</p><h3>На старте</h3><p>Броня 5, Смелость +2, Опора −2, два тёмных приёма в колоде, один из них фирменный: «${esc(CARDS['dk_'+k].n)}».</p>`:`<h3>Дар архетипа</h3><p><b>${esc(CARDS['sig_'+k].n)}</b>: ${esc(gt(CARDS['sig_'+k].t))}</p><h3>Тень</h3><p><b>${esc(a.sh[0])}</b>: ${esc(a.shd)}</p>`}</div>
  <div class="btns">${B('pick','← Другой архетип','','alt')}${S._qr===k?B('quiz','Пройти тест ещё раз','','alt'):''}</div>`);};
 H.gen=x=>{delete S._qr;S.g=x;const a=A();S.str=a.s.slice();S.weak=a.w.slice();for(const k in a.st)S.sc[k]=clamp(S.sc[k]+a.st[k],0,10);
- S.hand=['sig_'+a.k].concat(shuffle(START_POOL).slice(0,3));
- if(isSh()){S.sc.sh=5;S.sc.br=clamp(S.sc.br+2,0,10);S.sc.sup=clamp(S.sc.sup-2,1,10);S.hand=['dk_'+a.k].concat(shuffle(DARK.filter(k=>START_POOL.includes(CARDS[k].tw))).slice(0,3));}
+ /* стартовая рука: 12 карт на выбор (дар архетипа, 9 техник, 2 джокера), в руку берётся 4; дар выбран заранее, но его можно заменить */
+ const sig=(isSh()?'dk_':'sig_')+a.k;const pool=isSh()?DARK.filter(k=>START_POOL.includes(CARDS[k].tw)):START_POOL;
+ S.hand=[];S._offer=[sig].concat(shuffle(pool).slice(0,9),['J:l','J:d']);S._pick=[0];S._jrev={};
+ if(isSh()){S.sc.sh=5;S.sc.br=clamp(S.sc.br+2,0,10);S.sc.sup=clamp(S.sc.sup-2,1,10);}
  pickVals();};
 const GROW=[['G','Goal — цель'],['R','Reality — где ты сейчас'],['O','Obstacles и Options — что мешает и что у тебя есть'],['W','Will — решение действовать']];
 function techGrow(i,txt){return `<div class="tech"><p class="tl">Техника: модель GROW из коучинга</p><div class="steps">${GROW.map((x,j)=>`<span class="${j===i?'on':''}">${j<i?'✓ ':''}${x[1]}</span>`).join('')}</div><p>${txt}</p></div>`}
@@ -632,13 +634,25 @@ H.goalp=(v,i)=>{S.goal=VALUES[v][+i];S.goalV=v;view(`<h2>Честно отмет
  <input type="range" id="now" min="0" max="10" value="3"><p>Сейчас: <b id="nowv">3</b></p>
  <div class="btns">${B('goalok','Дальше')}</div>`);
  $('#now').oninput=e=>$('#nowv').textContent=e.target.value;};
-H.goalok=()=>{S.now=+$('#now').value;const a=A();
+H.goalok=()=>{S.now=+$('#now').value;
  if(S.vals.includes('Признание')&&S.weak.includes('opinion'))S.own-=1;
+ obstStep();};
+function obstStep(){const a=A();
  view(`<h2>Посмотри в лицо тому, что мешает</h2>${techGrow(2,'Шаг третий — препятствия и возможности. Назвать страх по имени — уже половина дела: так он перестаёт быть туманом и становится Стражем, с которым можно работать. А возможности — это твои карты техник. Последний шаг, решение, за тобой: нажми «Начать путь».')}${scene('img/'+GUARD[a.gd].img+'.webp',GUARD[a.gd].n,por())}
  <div class="panel"><p>Ты уже догадываешься. Это <b>${esc(GUARD[a.gd].n)}</b>. ${esc(GUARD[a.gd].look)}</p><div class="say"><b>${esc(GUARD[a.gd].n)}:</b> ${esc(GUARD[a.gd].ph[0])}</div>
- <p>Он встретит тебя на Пороге, в главе 4, и ещё раз — когда будет хуже всего.${isSh()?' Вы давно знакомы: именно из этого страха ты когда-то и вырос'+g('','ла')+'.':''} А пока у тебя есть ${isSh()?'карты техник и тёмные приёмы, один из них твой фирменный. Приёмы бьют сильно и бесплатно, но каждый раз Броня +1. Путь Тени — научиться обходиться без них. Откажешься от фирменного приёма на привале — вернётся дар твоего светлого архетипа':'три карты техник и дар твоего архетипа: он особенно хорош против этого Стража'}:</p>
- <div class="cards">${S.hand.map(c=>tcard(c)).join('')}</div>
- <div class="btns">${B('chap','Начать путь')}</div></div>`);};
+ <p>Он встретит тебя на Пороге, в главе 4, и ещё раз — когда будет хуже всего.${isSh()?' Вы давно знакомы: именно из этого страха ты когда-то и вырос'+g('','ла')+'.':''} А пока собери стартовую руку.</p>
+ <h3>Выбери 4 карты из 12</h3>
+ <p class="mut">${isSh()?'Золотая рамка — твой фирменный тёмный приём: бьёт по этому Стражу сильнее всего. Тёмные приёмы бесплатные, но каждый раз Броня +1. Откажешься от фирменного приёма на привале — вернётся дар твоего светлого архетипа.':'Золотая карта — дар твоего архетипа: против этого Стража она бьёт в 1,5 раза сильнее.'} Джокер — кот в мешке: карта откроется, когда возьмёшь его. Выбрано: <b>${S._pick.length} из 4</b>.</p>
+ <div class="cards hpick">${S._offer.map((k,i)=>ocard(i)).join('')}</div>
+ <div class="btns">${B('hstart','Начать путь',S._pick.length<4?'выбери ещё '+(4-S._pick.length):'',S._pick.length===4?'':'alt',S._pick.length!==4)}</div></div>`);}
+/* карта в выборе стартовой руки: джокер рубашкой вверх, пока его не взяли */
+function ocard(i){let k=S._offer[i];const on=S._pick.includes(i);
+ if(k.startsWith('J:')&&!S._jrev[i]){const d=k==='J:d';return `<button class="tc jk ${d?'dark':''} ${on?'pk':''}" data-a="hp:${i}"><span class="sc">?</span><b>🃏 ${d?'Тёмный':'Светлый'} джокер</b><small>${d?'Случайный приём из колоды Тени':'Случайная техника из колоды героя'}</small><small>откроется, когда возьмёшь</small></button>`}
+ if(S._jrev[i])k=S._jrev[i];return tcard(k,false,false,false,!!S._jrev[i]).replace('class="tc ','class="tc '+(on?'pk ':'')).replace('data-a="card:'+k+'"','data-a="hp:'+i+'"');}
+H.hp=i=>{i=+i;const j=S._pick.indexOf(i);if(j>=0)S._pick.splice(j,1);else if(S._pick.length<4){S._pick.push(i);const k=S._offer[i];
+  if(k.startsWith('J:')&&!S._jrev[i]){const d=k==='J:d';const taken=S._offer.concat(Object.values(S._jrev));const pool=Object.keys(CARDS).filter(x=>!!CARDS[x].dark===d&&!CARDS[x].sig&&!taken.includes(x));S._jrev[i]=R(pool);toast((d?'Тёмный':'Светлый')+' джокер: «'+CARDS[S._jrev[i]].n+'»')}}
+ else toast('Уже 4 карты: сними одну, чтобы взять другую');obstStep();};
+H.hstart=()=>{if(S._pick.length!==4)return;S.hand=S._pick.map(i=>S._jrev[i]||S._offer[i]);delete S._offer;delete S._pick;delete S._jrev;H.chap();};
 function tcard(k,on,best,dis,jk){const c=CARDS[k];const lv=(S.use[k]||0)>=3;return `<button class="tc ${on?'on':''} ${best?'best':''} ${c.dark?'dark':''} ${c.sig?'sig':''}" data-a="card:${k}" ${dis?'disabled':''}><span class="sc">${cost(k)} Э</span><b>${jk?'🃏 ':''}${esc(c.n)}${lv?' ★':''}</b><small>${esc(c.sc)} · ${esc(c.t)}</small><small>${c.b?'+'+(c.b+(lv?5:0))+'%':''}${c.fx?(c.b?' · ':'')+esc(shT(c.fx)):''}</small></button>`}
 
 /* ================= ГЛАВА ================= */
