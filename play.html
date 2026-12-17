@@ -125,6 +125,12 @@ input[type=range]{width:100%;max-width:420px;accent-color:var(--hot)}
 .achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.ach{display:flex;gap:10px;align-items:center;border:3px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--card);box-shadow:3px 3px 0 var(--line);margin:6px 0}.ach .ai{font-size:30px;line-height:1;min-width:38px;text-align:center}.ach b{display:block}.ach small{display:block;font-size:13px;opacity:.85}.ach.lock{opacity:.5;border-style:dashed;box-shadow:none}.achnew{border-color:#d9a400;box-shadow:4px 4px 0 #d9a400}.achnew .ach{animation:dflip .9s ease-out both}
 @media(max-width:560px){.ctabs{grid-template-columns:1fr 1fr}}
 .shimg{display:block;width:min(260px,70%);aspect-ratio:9/16;border:3px solid var(--line);border-radius:14px;box-shadow:4px 4px 0 var(--line);margin:6px 0 12px}
+#sndui{position:fixed;right:10px;bottom:10px;z-index:40;display:flex;gap:6px}#sndui button{width:42px;height:42px;border-radius:999px;border:2px solid var(--line);background:var(--card);box-shadow:2px 2px 0 var(--line);font-size:19px;line-height:1;cursor:pointer;padding:0}#sndui button.off{opacity:.45;text-decoration:line-through}
+#app.vin{animation:vin .28s ease-out}@keyframes vin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.scene.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97) both}@keyframes shake{10%,90%{transform:translate(-2px,0)}20%,80%{transform:translate(5px,2px)}30%,50%,70%{transform:translate(-9px,-2px) rotate(-.6deg)}40%,60%{transform:translate(9px,2px) rotate(.6deg)}}
+.scene.hitfx::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 70% 45%,rgba(255,240,170,.85),rgba(255,207,51,0) 60%);animation:hitfx .6s ease-out both;pointer-events:none}@keyframes hitfx{from{opacity:1}to{opacity:0}}
+.tc{transition:transform .15s}.tc.on{transform:translateY(-4px) rotate(-1deg)}.tc:active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){#app.vin,.scene.shake,.scene.hitfx::after{animation:none}.tc.on{transform:none}}
 </style>
 </head>
 <body>
@@ -633,7 +639,7 @@ function hud(on){const h=$('#hud');h.style.display=on?'block':'none';if(!on)retu
 function chName(){const c=CH[S.ch];return c.map&&S.loc?LOCS[S.loc].n:c.n}
 function chBg(){const c=CH[S.ch];return 'img/'+(c.map?'l/'+S.loc:c.bg)+'.webp'}
 function scene(img,cap,l,r){return `<div class="scene"><img class="bgi" src="${img}" alt="${esc(cap||'')}">${cap?`<div class="cap">${esc(cap)}</div>`:''}${l?`<img class="por l" src="${l}" alt="">`:''}${r?`<img class="por r" src="${r}" alt="">`:''}</div>`}
-function view(html){$('#app').innerHTML=html;window.scrollTo(0,0);}
+function view(html){const ap=$('#app');ap.innerHTML=html;ap.classList.remove('vin');void ap.offsetWidth;ap.classList.add('vin');window.scrollTo(0,0);}
 const B=(act,label,sub,cls,dis)=>`<button class="b ${cls||''}" data-a="${act}" ${dis?'disabled':''}>${label}${sub?`<small>${sub}</small>`:''}</button>`;
 let H={};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const [a,...p]=t.dataset.a.split(':');if(H[a])H[a](...p);});
@@ -680,7 +686,7 @@ function dailyStep(){hud(false);const T=dailyToday();let d=dailyGet();const fres
  <p class="mut">Лучшая серия: ${d.best} ${dni(d.best)}. Притча и карта обновляются в полночь.</p></div>
  ${achNewBlock(achs)}
  <div class="btns">${B('start','Начать путь с бонусом')}${B('home','На главную','','alt')}</div>`);}
-H.daily=()=>dailyStep();
+H.daily=()=>{dailyStep();if(document.querySelector('.dcard.flip'))SND.play('flip')};
 /* бонус серии — в новую партию, если притча дня открыта сегодня; вызывается после выбора облика (стартовая рука уже собрана) */
 function dailyApply(){if(!dailyOpenedToday()||S.daily)return;const st=dailyStreak(),T=dailyToday();S.daily={day:T.day,streak:st};
  let k=T.card;if(isSh()){k=DARK.find(x=>CARDS[x].tw===T.card&&!CARDS[x].sig)||null}
@@ -832,6 +838,44 @@ function quickEnd(){const k=S.g4,G=GUARD[k],w=!!S.passed[S.ch];hud(false);collSy
  <div class="panel"><h2>Это была одна глава из двенадцати</h2><p>В полном пути — свои ценности и цель, 16 спутников, 104 карты техник, встреча со своей Тенью и 8 финалов с разбором. Около 40 минут, прогресс сохраняется.</p>
  <div class="btns">${B('qfull','Пройти полный путь за этого героя',esc(nm()))}${B('quick','Ещё один Страж','другой герой','alt')}${B('home','На главную','','alt')}</div></div>`);}
 H.qfull=()=>{const a=S.arch,gg=S.g;goal('quick_full');S=newState();goal('start',{mode:'hero',from:'quick'});S.arch=a;H.gen(gg);};
+/* ================= ЗВУК И МУЗЫКА =================
+   Всё синтезируется Web Audio, без файлов. Звуки: клик, карта, попадание, промах (удар Стража), победа, поражение, достижение, финал.
+   Музыка: тихий эмбиент из аккордов (у Тени — минор). Кнопки 🔊 и 🎵 в углу, выбор хранится в localStorage 'hero-path-sound'. */
+const SND=(()=>{let ctx=null,master=null,musG=null,musT=null,step=0;let pref={sfx:true,mus:true};try{Object.assign(pref,JSON.parse(localStorage.getItem('hero-path-sound')||'{}'))}catch(e){}
+ const savePref=()=>{try{localStorage.setItem('hero-path-sound',JSON.stringify(pref))}catch(e){}};
+ function init(){if(ctx)return ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;ctx=new AC();master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination);musG=ctx.createGain();musG.gain.value=0;musG.connect(master);return ctx}
+ function tone(f,t0,d,{type='sine',vol=.2,a=.005,slide=0,dest}={}){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t0+d);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+a);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(dest||master);o.start(t0);o.stop(t0+d+.05)}
+ function noise(t0,d,{vol=.2,hp=800,lp=6000}={}){const n=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*d),ctx.sampleRate),ch=n.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;
+  const s=ctx.createBufferSource();s.buffer=n;const h=ctx.createBiquadFilter();h.type='highpass';h.frequency.value=hp;const l=ctx.createBiquadFilter();l.type='lowpass';l.frequency.value=lp;const g=ctx.createGain();g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+d);s.connect(h);h.connect(l);l.connect(g);g.connect(master);s.start(t0)}
+ const FX={
+  click:t=>tone(660,t,.06,{type:'triangle',vol:.06}),
+  card:t=>{noise(t,.12,{vol:.18,hp:1500,lp:7000});tone(880,t+.03,.08,{type:'triangle',vol:.05})},
+  hit:t=>{tone(160,t,.25,{type:'sine',vol:.35,slide:.5});noise(t,.08,{vol:.25,hp:400,lp:3000});tone(988,t+.08,.18,{type:'triangle',vol:.1})},
+  miss:t=>{tone(90,t,.45,{type:'sawtooth',vol:.2,slide:.6});noise(t,.25,{vol:.3,hp:60,lp:600})},
+  win:t=>[523,659,784,1047].forEach((f,i)=>tone(f,t+i*.11,.5,{type:'triangle',vol:.14})),
+  lose:t=>[392,349,294].forEach((f,i)=>tone(f,t+i*.18,.6,{type:'sine',vol:.14})),
+  ach:t=>[1047,1319,1568].forEach((f,i)=>tone(f,t+i*.07,.5,{type:'sine',vol:.1})),
+  end:t=>[392,523,659,784,1047].forEach((f,i)=>tone(f,t+i*.16,.9,{type:'triangle',vol:.12})),
+  flip:t=>{noise(t,.3,{vol:.15,hp:2000,lp:8000});tone(523,t+.25,.6,{type:'sine',vol:.08});tone(784,t+.32,.6,{type:'sine',vol:.06})}};
+ function play(n){if(!pref.sfx||!FX[n])return;if(!init())return;if(ctx.state==='suspended')ctx.resume();try{FX[n](ctx.currentTime+.01)}catch(e){}}
+ /* музыка: аккорды по 4 с, мягкий треугольник + бас; минор для Тени */
+ const PROG={hero:[[261.6,329.6,392],[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7]],shadow:[[220,261.6,329.6],[174.6,220,261.6],[196,233.1,293.7],[164.8,196,246.9]]};
+ function bar(){if(!ctx)return;const t=ctx.currentTime+.05;const P=PROG[(typeof S!=='undefined'&&S&&S.mode==='shadow')?'shadow':'hero'];const ch=P[step%P.length];step++;
+  ch.forEach((f,i)=>tone(f,t+i*.04,3.8,{type:'triangle',vol:.05,a:1.2,dest:musG}));tone(ch[0]/2,t,3.8,{type:'sine',vol:.08,a:.8,dest:musG});
+  if(step%2===0)[ch[2]*2,ch[1]*2,ch[0]*2].forEach((f,i)=>tone(f,t+1+i*.5,1.2,{type:'sine',vol:.025,a:.05,dest:musG}))}
+ function musOn(){if(!init())return;if(ctx.state==='suspended')ctx.resume();musG.gain.cancelScheduledValues(ctx.currentTime);musG.gain.linearRampToValueAtTime(.8,ctx.currentTime+2);if(!musT){bar();musT=setInterval(bar,4000)}}
+ function musOff(){if(!ctx)return;musG.gain.cancelScheduledValues(ctx.currentTime);musG.gain.linearRampToValueAtTime(0,ctx.currentTime+.6);if(musT){clearInterval(musT);musT=null}}
+ function ui(){let el=document.getElementById('sndui');if(!el){el=document.createElement('div');el.id='sndui';document.body.appendChild(el)}
+  el.innerHTML=`<button type="button" data-snd="sfx" aria-pressed="${pref.sfx}" aria-label="${pref.sfx?'Выключить звуки':'Включить звуки'}" title="Звуки">${pref.sfx?'🔊':'🔇'}</button><button type="button" data-snd="mus" aria-pressed="${pref.mus}" aria-label="${pref.mus?'Выключить музыку':'Включить музыку'}" title="Музыка" class="${pref.mus?'':'off'}">🎵</button>`}
+ let started=false;
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-snd]');if(b){const k=b.dataset.snd;pref[k]=!pref[k];savePref();ui();if(k==='mus'){pref.mus?musOn():musOff()}else if(pref.sfx)play('click');goal('sound',{k,on:pref[k]});return}
+  if(!started){started=true;if(pref.mus)musOn()}
+  const t=e.target.closest('[data-a]');if(!t||t.disabled)return;play(t.classList.contains('tc')||t.dataset.a.startsWith('hp:')||t.dataset.a.startsWith('joker')?'card':'click')},true);
+ document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else if(pref.mus||pref.sfx)ctx.resume()});
+ return{play,ui,pref:()=>pref}})();
+/* анимации: тряска сцены при ударе Стража, вспышка при попадании */
+function fxScene(cls){const sc=document.querySelector('#app .scene');if(!sc)return;sc.classList.remove('shake','hitfx');void sc.offsetWidth;sc.classList.add(cls)}
 H.cont=()=>{S=loadSave();if(!S)return title();parStep();};
 H.start=()=>{goal('start');const m=S&&S.mode;S=newState();if(m==='shadow')S.mode=m;pickArch();};
 const SH_ABOUT='Путь Тени: цель та же — твоя, из твоих ценностей. Только идёшь ты к ней Тенью: в броне и с тёмными приёмами, которые бьют сильно и ничего не стоят. Но каждый приём делает броню толще, а с толстой бронёй до своей цели не дойти — только до башни. Стражи — твои старые знакомые: из этих страхов ты когда-то и вырос(ла). У Тени тоже есть своя Тень — это её светлый архетип, тот, кем ты был(а) до брони. В Пещере он ждёт тебя. Его нельзя победить, только впустить, и дальше к цели идти вместе.';
@@ -1203,16 +1247,16 @@ H.roll=()=>{const k=guardKey(),G=GUARD[k],sel=S._sel,c=chance(sel);S._jcard=null
  if(S._R<=0)return guardWin(sel,line+`<p><i>${esc(react)}</i></p>`);
  if(S._round>=resolve()+1)return guardLose(line+`<p><i>${esc(react)}</i></p>`);
  S._round++;toastQ.unshift(ok?'Попадание!':'Мимо');
- view(`${scene(k==='shadow'?spor():gImg(k),ok?'Попадание!':'Мимо',por())}<div class="panel">${line}<p><i>${esc(react)}</i></p>${flush()}<div class="btns">${B('nextround','Следующий раунд')}</div></div>`);};
+ view(`${scene(k==='shadow'?spor():gImg(k),ok?'Попадание!':'Мимо',por())}<div class="panel">${line}<p><i>${esc(react)}</i></p>${flush()}<div class="btns">${B('nextround','Следующий раунд')}</div></div>`);SND.play(ok?'hit':'miss');fxScene(ok?'hitfx':'shake');};
 H.nextround=()=>guardStep();
-function guardWin(sel,html){const k=guardKey();S.log.push({ch:S.ch,g:k,res:'ok',cards:S._used.slice(),voice:S.voice,hadBest:bestIn()});
+function guardWin(sel,html){const k=guardKey();setTimeout(()=>{SND.play('hit');setTimeout(()=>SND.play('win'),250);fxScene('hitfx')},0);S.log.push({ch:S.ch,g:k,res:'ok',cards:S._used.slice(),voice:S.voice,hadBest:bestIn()});
  add({br:1});if(cOn('beaver')){add({en:2});toast('Бобриха: «Одна ветка легла. Энергия +2»')}S.passed[S.ch]=true;if(S.ch===10)S.reached=true;
  if(k==='shadow'&&(S._used.includes('accept')||S._used.includes('compassion')))S.acceptShadow=true;S.chLog.push('Пройден: '+gName(k));
  if(CH[S.ch].map){add(LOCS[S.loc].rw);toast('Награда земли: '+shT(LOCS[S.loc].rwt))}
  view(`${scene(k==='shadow'?spor():gImg(k),'Получилось!',por())}<div class="panel">${html}<h2>Получилось</h2>
  <p>${k==='shadow'?(isSh()?esc(shn())+' больше не по ту сторону зеркала. Стоит рядом. Оказывается, вы неплохо смотритесь вместе.':esc(shn())+' больше не прячется. Стоит рядом и молчит, но уже не враждебно.'):esc(gName(k))+' отступает. Не исчезает, просто пропускает тебя. Страхи редко исчезают, зато часто отходят в сторону.'}</p>${flush()}
  <div class="btns">${B('night','Дальше')}</div></div>`);}
-function guardLose(html){const k=guardKey();S.fails[k]=(S.fails[k]||0)+1;if(cOn('panda'))toast('Панда: «Не вышло. Бывает. Это не про тебя»');else add({sh:1});
+function guardLose(html){const k=guardKey();setTimeout(()=>{SND.play('miss');setTimeout(()=>SND.play('lose'),350);fxScene('shake')},0);S.fails[k]=(S.fails[k]||0)+1;if(cOn('panda'))toast('Панда: «Не вышло. Бывает. Это не про тебя»');else add({sh:1});
  S.log.push({ch:S.ch,g:k,res:'fail',cards:S._used.slice(),voice:S.voice,hadBest:bestIn()});
  view(`${scene(gImg(k),'Не вышло',por())}<div class="panel">${html}<h2>Не вышло</h2><p>${esc(gName(k))} оказался сильнее. Пока. Это не конец пути, это просто неприятный эпизод.</p>${flush()}
  <div class="btns">${B('retry','Попробовать снова','Энергия −1, раунды заново','',S.sc.en<2)}${B('bypass','Обойти',shT('Смелость −1, Тень +1'),'alt')}</div></div>`);}
@@ -1290,7 +1334,7 @@ function ending(e){if(S.quick)return quickEnd();const E=isSh()?ENDS_SH[e]:ENDS[e
  ${shareBlock()}
  <div class="panel"><h2>Разбор полётов</h2>${tips.map(t=>`<p>• ${t}</p>`).join('')}</div>
  <div class="panel"><h2>Если откликнулось</h2>${ads.map(L=>`<a class="ad" data-ym="${L.u.includes('t.me')?'telegram':L.u.includes('litres')?'litres':'site'}" href="${L.u}" target="_blank" rel="noopener"><b>${esc(L.t)}</b>${esc(L.d)}</a>`).join('')}</div>
- <div class="btns mt">${B('start','Пройти путь ещё раз')}${B('coll','Коллекция',S._collNew?'+'+S._collNew+' новых за этот путь':'','alt')}${B('home','На главную','','alt')}</div>`);SHARE=null;shareMake(e);}
+ <div class="btns mt">${B('start','Пройти путь ещё раз')}${B('coll','Коллекция',S._collNew?'+'+S._collNew+' новых за этот путь':'','alt')}${B('home','На главную','','alt')}</div>`);SHARE=null;shareMake(e);SND.play('end');if(achs.length)setTimeout(()=>SND.play('ach'),900);}
 H.home=()=>title();
 function debrief(){const t=[];const L=S.log;
  const bad=L.find(x=>x.cards.some(c=>GUARD[x.g].bad.includes(c)));
@@ -1314,7 +1358,8 @@ function debrief(){const t=[];const L=S.log;
  return t.slice(0,6);}
 function pickAds(){const gd=A().gd;const o=[LINKS.tg];o.push(['fail','impostor','critic'].includes(gd)?LINKS.books:LINKS.cons);o.push(S.sc.sh>=5||S.fails[gd]>=2?LINKS.help:o[1]===LINKS.books?LINKS.cons:LINKS.books);o.push(LINKS.sup);return [...new Set(o)];}
 
-window.__hp={get S(){return S},shareCard,shareInfo,achGet,ACH,collGet,collStep,dailyToday,dailyStep,H,COMP,party,CARDS,cardInfo,restStep,rest2,PAR,PAR_SH,GPAR,GPAR_SH};
+SND.ui();
+window.__hp={get S(){return S},SND,shareCard,shareInfo,achGet,ACH,collGet,collStep,dailyToday,dailyStep,H,COMP,party,CARDS,cardInfo,restStep,rest2,PAR,PAR_SH,GPAR,GPAR_SH};
 /* вход с лендинга: play.html#go — сразу к выбору героя, #go=seeker-f — сразу за этого героя (к выбору ценностей), #go=seeker-f-sh — за его Тень, #go=shadow — выбор Тени, #continue — продолжить сохранённый путь */
 (function(){const h=location.hash;if(/^#(go|continue|daily|collection|quick)/.test(h))history.replaceState(null,'',location.pathname);
  if(h==='#continue'&&loadSave())return H.cont();
