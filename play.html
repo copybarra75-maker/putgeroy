@@ -90,6 +90,9 @@ button{font:inherit;cursor:pointer}
 .tc b{padding-right:34px}.pick{display:flex;flex-direction:column;justify-content:flex-start}
 .tc.dark{background:light-dark(#e9dcf7,#3a2550)}.tc.dark.on{background:var(--acc);color:#1b1b2b}
 .mode{display:inline-flex;border:3px solid var(--line);border-radius:999px;overflow:hidden;margin:6px 0 4px}.mode button{font:800 15px Rubik;border:0;padding:9px 18px;background:var(--card);color:var(--ink);cursor:pointer}.mode button[aria-pressed=true]{background:var(--acc);color:#1b1b2b}.mode button.shm[aria-pressed=true]{background:var(--sh);color:#fff}
+.qtabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;max-width:640px}.qtabs button{font:800 16px/1.25 Rubik;min-height:56px;padding:10px 14px;border:3px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);box-shadow:3px 3px 0 var(--line);cursor:pointer;text-align:center}.qtabs button small{display:block;font-weight:600;font-size:13px;color:var(--mut)}.qtabs button[aria-pressed=true]{background:var(--acc);color:#1b1b2b}.qtabs button[aria-pressed=true] small{color:#333}
+.qbar{height:10px;border:2px solid var(--line);border-radius:99px;background:var(--card);overflow:hidden;margin:6px 0 12px}.qbar i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.qres{display:inline-block;font-weight:800;color:#fff;background:var(--hot);border:2px solid var(--line);border-radius:999px;padding:2px 12px;margin:0 0 6px}
 .chance{font-family:'Rubik Mono One';font-size:28px}
 .meter{height:14px;border:3px solid var(--line);border-radius:8px;overflow:hidden;background:light-dark(#eee,#2c3150);margin:6px 0 2px}
 .meter span{display:block;height:100%;background:var(--good)}
@@ -452,18 +455,65 @@ function pickArch(){hud(false);const sh=isSh();const im=sh?'s':'h';
  view(`<h2>Кто отправляется в путь?</h2>
  <div class="mode" role="group" aria-label="За кого играть">${['hero','shadow'].map(m=>`<button type="button" data-a="mode:${m}" class="${m==='shadow'?'shm':''}" aria-pressed="${S.mode===m}">${m==='hero'?'Играть за героя':'Играть за Тень'}</button>`).join('')}</div>
  <p>${sh?esc(gt(SH_ABOUT)):'Выбери архетип. У каждого свои сильные стороны, слабости, главный страх и своя Тень.'}</p>
+ <div class="qtabs" role="group" aria-label="Как выбрать"><button type="button" data-a="pick" aria-pressed="true">Выбрать ${sh?'Тень':'героя'} по описанию</button><button type="button" data-a="quiz" aria-pressed="false">Пройти тест<small>6 вопросов, меньше минуты</small></button></div>
  <div class="grid">${ARCH.map(a=>`<button class="pick" data-a="arch:${a.k}"><img src="img/${im}/${a.k}-m.webp" alt=""><b>${sh?a.sh[0]:a.n[0]}</b><small>${esc(sh?'Тень героя «'+a.n[0]+'»: '+a.shd:a.q)}</small></button>`).join('')}</div>`);}
 H.mode=m=>{if(m==='shadow'||m==='hero'){S.mode=m;pickArch();}};
-H.pick=()=>pickArch();
+H.pick=()=>{delete S._qr;pickArch();};
+/* тест «какой ты герой»: в каждом вопросе 4 ответа, каждый даёт балл трём архетипам, все 12 покрыты */
+const QUIZ=[
+ ['Свободный день. Что тебя зарядит?',[
+  ['Уехать туда, где ещё не был(а)',['seeker','rebel','magician']],
+  ['Собрать близких и приготовить для всех что-нибудь вкусное',['carer','lover','orphan']],
+  ['Наконец довести до ума своё дело',['creator','warrior','ruler']],
+  ['Книга, прогулка и никаких планов',['sage','innocent','jester']]]],
+ ['Что тебя сильнее всего злит?',[
+  ['Несправедливость и глупые правила',['rebel','warrior','orphan']],
+  ['Когда кому-то плохо, а все проходят мимо',['carer','lover','innocent']],
+  ['Хаос и безответственность',['ruler','sage','magician']],
+  ['Скука и рутина',['seeker','jester','creator']]]],
+ ['В компании ты обычно…',[
+  ['Тот(та), кто всех смешит',['jester','innocent','rebel']],
+  ['Тот(та), кто всё организует',['ruler','warrior','carer']],
+  ['Тот(та), к кому идут за советом',['sage','magician','orphan']],
+  ['Находишь одного интересного человека и пропадаешь в разговоре',['lover','creator','seeker']]]],
+ ['Чего ты боишься больше всего?',[
+  ['Провалиться у всех на глазах',['warrior','ruler','innocent']],
+  ['Оказаться ненужным(ой)',['carer','lover','orphan']],
+  ['Что раскусят: «да он(а) ничего не умеет»',['creator','magician','jester']],
+  ['Застрять на одном месте навсегда',['seeker','rebel','sage']]]],
+ ['Какая фраза больше про тебя?',[
+  ['«Всё будет хорошо, я верю»',['innocent','lover','carer']],
+  ['«Сначала разберусь, как это устроено»',['sage','ruler','orphan']],
+  ['«А давай попробуем по-другому»',['rebel','creator','magician']],
+  ['«Трудно? Тем интереснее»',['warrior','seeker','jester']]]],
+ ['Какую суперсилу ты бы взял(а)?',[
+  ['Видеть людей и вещи насквозь',['sage','magician','orphan']],
+  ['Исцелять',['carer','lover','innocent']],
+  ['Быть несокрушимым(ой)',['warrior','ruler','rebel']],
+  ['Создавать что угодно из воздуха',['creator','jester','seeker']]]]
+];
+const QORDER=['seeker','warrior','carer','rebel','creator','jester','sage','magician','ruler','lover','innocent','orphan'];
+let QI=0,QSC={},QLAST={};
+H.quiz=()=>{goal('landing_quiz',{where:'play',mode:S.mode});QI=0;QSC={};QLAST={};drawQ();};
+function drawQ(){const q=QUIZ[QI];hud(false);
+ view(`<h2>Кто отправляется в путь?</h2><div class="qtabs" role="group" aria-label="Как выбрать"><button type="button" data-a="pick" aria-pressed="false">Выбрать ${isSh()?'Тень':'героя'} по описанию</button><button type="button" data-a="quiz" aria-pressed="true">Пройти тест<small>${isSh()?'Какая ты Тень?':'Какой ты герой?'}</small></button></div><div class="qbar"><i style="width:${QI/QUIZ.length*100}%"></i></div><p class="mut">Вопрос ${QI+1} из ${QUIZ.length}</p><h3>${esc(q[0])}</h3>
+ <div class="btns" style="flex-direction:column;align-items:stretch">${q[1].map((a,i)=>B('qans:'+i,esc(a[0]),'','alt')).join('')}</div>
+ ${QI?`<div class="btns">${B('qback','← Назад','','alt')}</div>`:''}`);}
+H.qback=()=>{QI--;const prev=QLAST[QI];if(prev)prev.forEach(k=>QSC[k]--);drawQ();};
+H.qans=i=>{const ks=QUIZ[QI][1][+i][1];ks.forEach(k=>QSC[k]=(QSC[k]||0)+1);QLAST[QI]=ks;QI++;
+ if(QI<QUIZ.length)return drawQ();
+ /* итог: больше всего баллов; при равенстве — тот, кто чаще встречался в последних ответах */
+ let best=null,bs=-1;for(const k of QORDER){let v=(QSC[k]||0)*100;for(let j=QUIZ.length-1;j>=0;j--)if(QLAST[j]&&QLAST[j].includes(k))v+=j;if(v>bs){bs=v;best=k}}
+ goal('landing_quiz_done',{arch:best,where:'play',mode:S.mode});S._qr=best;H.arch(best);};
 H.arch=k=>{S.arch=k;const a=A();const sh=isSh();const im=sh?'s':'h';const nn=x=>(sh?a.sh:a.n)[x==='f'?1:0];
- view(`<h2>${esc(nn('m'))}: какой облик?</h2><p>${esc(sh?'Тень героя «'+a.n[0]+'»: '+a.shd+'.':a.q)}</p>
+ view(`${S._qr===k?`<p class="qres">${sh?'Твоя Тень по тесту':'Твой герой по тесту'}</p>`:''}<h2>${esc(nn('m'))}: какой облик?</h2><p>${esc(sh?'Тень героя «'+a.n[0]+'»: '+a.shd+'.':a.q)}</p>
  <div class="grid" style="max-width:420px">${['m','f'].map(x=>`<button class="pick" data-a="gen:${x}"><img src="img/${im}/${k}-${x}.webp" alt=""><b>${esc(nn(x))}</b></button>`).join('')}</div>
  <div class="panel"><h3>Сильные стороны</h3>${a.s.map(s=>`<span class="tag s">${esc(s)}</span>`).join('')}
  <h3 class="mt">Слабости</h3>${a.w.map(w=>`<span class="tag w">${esc(WEAK[w].n)}</span>`).join('')}
  <h3 class="mt">Главный Страж</h3><p>${esc(GUARD[a.gd].n)}</p>
  ${sh?`<h3>Твоя Тень</h3><p><b>${esc(a.n[0])}</b>: ${esc(a.q)}</p><h3>На старте</h3><p>Броня 5, Смелость +2, Опора −2, два тёмных приёма в колоде.</p>`:`<h3>Тень</h3><p><b>${esc(a.sh[0])}</b>: ${esc(a.shd)}</p>`}</div>
- <div class="btns">${B('pick','← Другой архетип','','alt')}</div>`);};
-H.gen=x=>{S.g=x;const a=A();S.str=a.s.slice();S.weak=a.w.slice();for(const k in a.st)S.sc[k]=clamp(S.sc[k]+a.st[k],0,10);
+ <div class="btns">${B('pick','← Другой архетип','','alt')}${S._qr===k?B('quiz','Пройти тест ещё раз','','alt'):''}</div>`);};
+H.gen=x=>{delete S._qr;S.g=x;const a=A();S.str=a.s.slice();S.weak=a.w.slice();for(const k in a.st)S.sc[k]=clamp(S.sc[k]+a.st[k],0,10);
  S.hand=shuffle(START_POOL).slice(0,3);
  if(isSh()){S.sc.sh=5;S.sc.br=clamp(S.sc.br+2,0,10);S.sc.sup=clamp(S.sc.sup-2,1,10);S.hand=S.hand.slice(0,2).concat(shuffle(DARK).slice(0,2));}
  pickVals();};
