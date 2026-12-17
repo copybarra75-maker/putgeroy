@@ -81,7 +81,7 @@ button{font:inherit;cursor:pointer}
 .pick b{display:block}.pick small{color:var(--mut);font-size:13px;display:block;line-height:1.3}
 .pick.on{background:var(--acc);color:#1b1b2b}.pick.on small{color:#333}
 .pick:disabled{opacity:.5}
-.tech{margin:10px 0 16px;background:var(--card);border:3px solid var(--line);border-left:10px solid var(--sea);border-radius:14px;padding:12px 16px;box-shadow:4px 4px 0 var(--line);max-width:760px}.tech .tl{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--sea);margin:0 0 6px}.tech p{margin:.3em 0}.tech .steps{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.tech .steps span{border:2px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;background:var(--bg);color:var(--ink)}.tech .steps span.on{background:var(--acc);color:#1b1b2b;font-weight:800}
+.tech{margin:10px 0 16px;background:var(--card);border:3px solid var(--line);border-left:10px solid var(--sea);border-radius:14px;padding:12px 16px;box-shadow:4px 4px 0 var(--line);max-width:760px}.tech .tl{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--sea);margin:0 0 6px}.tech p{margin:.3em 0}.tech.dk{border-left-color:var(--sh)}.tech.dk .tl{color:var(--sh)}.tech .steps{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.tech .steps span{border:2px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;background:var(--bg);color:var(--ink)}.tech .steps span.on{background:var(--acc);color:#1b1b2b;font-weight:800}
 .pick:not(:disabled){transition:transform .12s,box-shadow .12s,background .12s}.pick:not(:disabled):hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--line)}.pick:not(:disabled):active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
 .pick .go{display:block;margin-top:8px;text-align:center;font-weight:800;background:var(--acc);color:#1b1b2b;border:2px solid var(--line);border-radius:10px;padding:8px 10px}.pick.gen:hover{background:var(--acc);color:#1b1b2b}.pick.gen:hover .go{background:#fff}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:8px}
@@ -779,11 +779,34 @@ function guardStep(){S.step='guard';const k=guardKey(),G=GUARD[k];hud(true);
  <p><b>Раунд ${S._round} из ${maxR}.</b> Решимость Стража: ${'●'.repeat(S._R)}${'○'.repeat(resolve()-S._R)} — сбей её до нуля.</p>
  <div class="say"><b>${esc(gName(k))}:</b> ${esc(phrase)}</div>
  ${S.ch===5&&S.trick&&!S._trickUsed&&S._round===1?`<div class="say"><b>Трикстер</b> (выскакивает из-за пня): «Есть короткая дорожка в обход. Никто не узнает. Ну, почти никто»</div>`:''}
- ${noCards?'<p><b>Бунтарь отобрал карты:</b> «Без них справимся!»</p>':`<h3>Чем ответишь?</h3><p class="mut">Одна техника за раунд или просто шаг. Энергия: ${S.sc.en}.${hint?' Пунктир — лучшая карта против этого Стража.':''}</p>
+ ${noCards?'<p><b>Бунтарь отобрал карты:</b> «Без них справимся!»</p>':`<h3>Выбери технику и ответь Стражу</h3><p class="mut">Нажми на карту, чтобы прочитать, как работает техника. Одна техника за раунд или просто шаг. Энергия: ${S.sc.en}.${hint?' Пунктир — лучшая карта против этого Стража.':''}</p>
  <div class="cards">${S.hand.concat(S._jcard&&!S.hand.includes(S._jcard)?[S._jcard]:[]).map(x=>tcard(x,sel===x,hint&&isBest(x,k),sel!==x&&cost(x)>S.sc.en,x===S._jcard)).join('')}</div>
  <div class="btns jk">${B('joker:l','🃏 Светлый джокер',S._jk&&S._jk.l?'уже открыт в этой встрече':'случайная техника из колоды героя','alt',!!(S._jk&&S._jk.l))}${B('joker:d','🃏 Тёмный джокер',S._jk&&S._jk.d?'уже открыт в этой встрече':'случайный приём из колоды Тени, '+shT('Тень +1'),'alt',!!(S._jk&&S._jk.d))}</div>`}
+ ${!noCards&&sel?cardInfo(sel):''}
  <p class="mt">Шанс в этом раунде:</p><div class="chance">${c.p}%</div><div class="meter"><span style="width:${c.p}%"></span></div><p class="mut" style="font-size:13px">${esc(c.parts.join(' · '))}</p>
  <div class="btns">${B('roll',sel?'Ответить: '+esc(CARDS[sel].n):'Просто шагнуть навстречу','',k==='shadow'?'sh':'red')}${S.ch===5&&S.trick&&!S._trickUsed&&S._round===1?B('trick','Короткая дорога Трикстера','пропустить встречу, но…','alt'):''}</div></div>`);}
+/* описание техники выбранной карты в бою */
+const SCHOOL={
+ 'КПТ':'Когнитивно-поведенческая терапия: страх живёт в мыслях-прогнозах, а мысли можно проверять, как гипотезы, — на бумаге и на деле.',
+ 'ACT':'Терапия принятия и ответственности: не воевать с мыслями и чувствами, а дать им быть и всё равно делать то, что для тебя важно.',
+ 'ACT/CFT':'Терапия принятия и терапия, сфокусированная на сострадании: говорить с собой так, как говоришь с другом, которому трудно.',
+ 'ТПН':'Терапия принятия неопределённости (по книге А. Петрушина «ТПН III. Техники россыпью»): тревога — это нетерпимость к «не знаю». Её не убирают, а учатся с ней жить и действовать.',
+ 'Коучинг':'Коучинг: от «почему плохо» к «чего хочу и какой следующий шаг». Работает вопросами и маленькими конкретными действиями.',
+ 'Телесные практики':'Телесные практики: страх сначала случается в теле. Дыхание и опора под ногами возвращают туда, где можно думать.',
+ 'Краткосрочная':'Краткосрочная терапия, сфокусированная на решении: искать не причину проблемы, а то, что уже хоть немного работает, и делать этого больше.',
+ 'Гештальт':'Гештальт-терапия: замечать, что происходит здесь и сейчас, и завершать то, что осталось недоговорённым.',
+ 'Нарративная':'Нарративная практика: ты не равен проблеме. Её можно вынести наружу, дать имя и переписать историю о себе.',
+ 'ДБТ':'Диалектическая поведенческая терапия: навыки, которые помогают пережить сильную эмоцию и не сделать хуже.',
+ 'Позитивная':'Позитивная психология: опираться на сильные стороны и то, что уже получается, а не только чинить слабое.',
+ 'Системная':'Системный подход: человек — часть отношений. Иногда главный ресурс не внутри, а рядом.',
+ 'Парадоксальная':'Парадоксальная интенция: попробовать нарочно сделать то, чего боишься, — и страх, которому некуда давить, теряет силу.'};
+function cardInfo(k){const c=CARDS[k];if(!c)return '';const dark=!!c.dark;
+ const sch=SCHOOL[c.sc]||(c.sc.startsWith('Дар ')?'Дар архетипа: сильная сторона твоего героя, превращённая в технику. Особенно хорошо работает против его главного Стража.':dark?'Тёмный приём — то, как мы часто защищаемся от страха на автомате. Действует быстро, но платишь за это собой: Броня растёт, а цель уходит дальше.':'');
+ const tw=c.tw&&CARDS[c.tw]?CARDS[c.tw]:null;
+ return `<div class="tech${dark?' dk':''}"><p class="tl">${dark?'Тёмный приём':'Техника'}: ${esc(c.n)} · ${esc(c.sc)}</p>
+ ${sch?`<p>${esc(sch)}</p>`:''}<p><b>Что делать:</b> ${esc(gt(c.t))}</p><p><b>Как это звучит:</b> «${esc(gt(c.l[0]).replace(/^«|»$/g,''))}»</p>
+ <p><b>В игре:</b> ${c.b?'+'+c.b+'% к шансу':'без бонуса к шансу'}${c.fx?', '+esc(shT(c.fx)):''}. Стоит ${cost(k)} Энергии.</p>
+ ${dark?`<p><b>Почему это ловушка:</b> страх на минуту отступает, но ты так и не узнаешь, что справился(ась) бы и без брони.${tw?` Светлый двойник — «${esc(tw.n)}»: ${esc(gt(tw.t))}`:''}</p>`.replace('справился(ась)',g('справился','справилась')):`<p><b>В жизни:</b> когда услышишь внутри голос, похожий на этого Стража, попробуй ответить ему так же. Хватит одной минуты.</p>`}</div>`;}
 /* джокеры: раз за встречу каждый, открывают случайную карту из своей колоды на один раунд */
 H.joker=t=>{if(S.step!=='guard'||S.voice==='rebel')return;S._jk=S._jk||{};if(S._jk[t])return;S._jk[t]=1;
  const pool=Object.keys(CARDS).filter(x=>(t==='d')===!!CARDS[x].dark&&!S.hand.includes(x));const x=R(pool);S._jcard=x;S._sel=cost(x)<=S.sc.en?x:null;S.jokers=(S.jokers||0)+1;
