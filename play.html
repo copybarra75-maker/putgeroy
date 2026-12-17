@@ -124,6 +124,7 @@ input[type=range]{width:100%;max-width:420px;accent-color:var(--hot)}
 .cards.coll{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.tc.lock,.pick.lock{opacity:.5;border-style:dashed;box-shadow:none}.pick.lock img{filter:brightness(0) opacity(.35)}.tag.lock{opacity:.5;border-style:dashed}.crow{margin:0 0 8px}.csheet{position:fixed;left:8px;right:8px;bottom:8px;max-height:60vh;overflow:auto;z-index:50;max-width:640px;margin:0 auto}.csheet .tech{margin:0}.csheet .cx{position:absolute;right:10px;top:8px;z-index:2;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:800 16px Rubik;width:34px;height:34px}.coll-teaser{margin-top:14px}.coll-teaser .tl{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:0 0 4px}.ctabs{grid-template-columns:repeat(5,1fr);max-width:none}@media(max-width:560px){.ctabs{grid-template-columns:1fr 1fr}}
 .achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.ach{display:flex;gap:10px;align-items:center;border:3px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--card);box-shadow:3px 3px 0 var(--line);margin:6px 0}.ach .ai{font-size:30px;line-height:1;min-width:38px;text-align:center}.ach b{display:block}.ach small{display:block;font-size:13px;opacity:.85}.ach.lock{opacity:.5;border-style:dashed;box-shadow:none}.achnew{border-color:#d9a400;box-shadow:4px 4px 0 #d9a400}.achnew .ach{animation:dflip .9s ease-out both}
 @media(max-width:560px){.ctabs{grid-template-columns:1fr 1fr}}
+.shimg{display:block;width:min(260px,70%);aspect-ratio:9/16;border:3px solid var(--line);border-radius:14px;box-shadow:4px 4px 0 var(--line);margin:6px 0 12px}
 </style>
 </head>
 <body>
@@ -756,6 +757,57 @@ function achCheck(){const have=achGet(),got=[];for(const a of ACH){if(have.inclu
  if(got.length){try{localStorage.setItem('hero-path-ach',JSON.stringify(have))}catch(e){}for(const a of got)goal('achievement',{ach:a[0]})}return got}
 const achBadge=(a,on)=>`<div class="ach ${on?'':'lock'}"><span class="ai">${on?a[1]:'🔒'}</span><div><b>${esc(a[2])}</b><small>${esc(a[3])}</small></div></div>`;
 function achNewBlock(got){return got.length?`<div class="panel achnew"><h2>Новые достижения</h2>${got.map(a=>achBadge(a,true)).join('')}</div>`:''}
+/* ================= ПОДЕЛИТЬСЯ РЕЗУЛЬТАТОМ =================
+   Картинка 1080×1920 (формат сторис): портрет, архетип, финал, ценности, достижения, адрес сайта. Рисуется на canvas из своих же картинок. */
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+function wrapText(x,t,maxW){const w=String(t).split(' ');const L=[];let cur='';for(const s of w){const n=cur?cur+' '+s:s;if(x.measureText(n).width>maxW&&cur){L.push(cur);cur=s}else cur=n}if(cur)L.push(cur);return L}
+function rrect(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath()}
+function coverDraw(x,img,W,H){const s=Math.max(W/img.width,H/img.height);const w=img.width*s,h=img.height*s;x.drawImage(img,(W-w)/2,(H-h)/2,w,h)}
+async function shareCard(info){const W=1080,H=1920;const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ try{await Promise.all([document.fonts.load('80px "Rubik Mono One"'),document.fonts.load('800 40px Rubik'),document.fonts.load('400 40px Rubik')])}catch(e){}
+ const [bg,po]=await Promise.all([loadImg(info.bg),loadImg(info.por)]);
+ x.fillStyle=info.sh?'#1a1230':'#14182a';x.fillRect(0,0,W,H);
+ if(bg){x.globalAlpha=.55;coverDraw(x,bg,W,H);x.globalAlpha=1}
+ const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(10,12,22,.35)');gr.addColorStop(.45,'rgba(10,12,22,.55)');gr.addColorStop(1,'rgba(10,12,22,.92)');x.fillStyle=gr;x.fillRect(0,0,W,H);
+ const MONO='"Rubik Mono One",Rubik,sans-serif';x.textAlign='center';x.textBaseline='alphabetic';
+ x.fillStyle='#ffcf33';x.font='64px '+MONO;x.fillText('ПУТЬ ГЕРОЯ',W/2,150);
+ x.fillStyle='#f4efe2';x.font='600 36px Rubik';x.fillText((info.f?'я прошла ':'я прошёл ')+(info.sh?'путь Тени':'свой путь'),W/2,210);
+ /* портрет */
+ const pw=560,ph=747,px=(W-pw)/2,py=260;
+ x.save();x.fillStyle='#0a0c16';rrect(x,px+14,py+14,pw,ph,36);x.fill();rrect(x,px,py,pw,ph,36);x.clip();if(po)x.drawImage(po,px,py,pw,ph);x.restore();
+ x.lineWidth=10;x.strokeStyle=info.sh?'#6b3fa0':'#ffcf33';rrect(x,px,py,pw,ph,36);x.stroke();
+ /* имя архетипа */
+ let y=py+ph+100;x.fillStyle='#ffffff';x.font='64px '+MONO;
+ const nl=wrapText(x,info.name.toUpperCase(),W-120);for(const l of nl){x.fillText(l,W/2,y);y+=78}
+ x.fillStyle='#b9b4c9';x.font='400 34px Rubik';x.fillText(info.sub,W/2,y-14);y+=40;
+ /* финал */
+ x.font='800 46px Rubik';const fl=wrapText(x,'Финал: «'+info.end+'»',W-200);const bh=60+fl.length*58;
+ x.fillStyle='#0a0c16';rrect(x,80+10,y+10,W-160,bh,28);x.fill();x.fillStyle=info.sh?'#6b3fa0':'#ffcf33';rrect(x,80,y,W-160,bh,28);x.fill();
+ x.fillStyle=info.sh?'#ffffff':'#1b1b2b';let fy=y+75;for(const l of fl){x.fillText(l,W/2,fy);fy+=58}y+=bh+70;
+ /* ценности */
+ if(info.vals.length){x.font='600 34px Rubik';x.fillStyle='#f4efe2';x.fillText('Мои ценности: '+info.vals.join(' · '),W/2,y,W-120);y+=60}
+ if(info.line){x.font='400 32px Rubik';x.fillStyle='#d8d3e6';for(const l of wrapText(x,info.line,W-180).slice(0,3)){x.fillText(l,W/2,y);y+=44}y+=16}
+ if(info.ach){x.font='600 32px Rubik';x.fillStyle='#ffcf33';x.fillText(info.ach,W/2,y);}
+ /* низ */
+ x.fillStyle='#ffcf33';rrect(x,140,H-210,W-280,120,60);x.fill();x.fillStyle='#1b1b2b';x.font='800 44px Rubik';x.fillText('А какой герой ты?',W/2,H-160);x.font='600 34px Rubik';x.fillText('putgeroy.ru',W/2,H-115);
+ return c}
+function shareInfo(e){const E=isSh()?ENDS_SH[e]:ENDS[e];const first=String(gt(E.t)).split(/(?<=[.!?])\s/)[0];const h=achGet().length;
+ return{sh:isSh(),f:S.g==='f',name:nm(),sub:isSh()?'Тень героя «'+lnm()+'»':'Моя Тень — '+dnm(),end:E.n,vals:S.vals.slice(0,3),line:first,ach:h?`🏅 Достижений: ${h} из ${ACH.length}`:'',
+  por:(e==='shadow'&&!isSh())?spor():por(),bg:'img/'+(e==='comfort'?'bg/ch2':e==='burn'?'l/swamp':S.reached?'bg/ch7':'bg/ch8')+'.webp',
+  text:`Я прош${g('ёл','ла')} ${isSh()?'путь Тени':'путь героя'}: ${nm()}. Финал — «${E.n}». А какой герой ты?`}}
+let SHARE=null;
+async function shareMake(e){const el=document.getElementById('sharebox');if(!el)return;const info=shareInfo(e);
+ try{const c=await shareCard(info);const blob=await new Promise(r=>c.toBlob(r,'image/png'));SHARE={blob,info,url:URL.createObjectURL(blob)};
+  const im=el.querySelector('img');im.src=SHARE.url;im.hidden=false;el.querySelector('.btns').hidden=false;
+  const canFile=!!(navigator.canShare&&navigator.canShare({files:[new File([blob],'put-geroya.png',{type:'image/png'})]}));if(!canFile){const b=el.querySelector('[data-a="shr:native"]');if(b)b.remove()}
+ }catch(err){el.querySelector('.mut').textContent='Не получилось нарисовать картинку. Можно поделиться ссылкой в Telegram.';el.querySelector('.btns').hidden=false;const b=el.querySelector('[data-a="shr:native"]');if(b)b.remove();const d=el.querySelector('[data-a="shr:dl"]');if(d)d.remove()}}
+const SHARE_URL='https://putgeroy.ru/?utm_source=share';
+H.shr=async m=>{if(!SHARE&&m!=='tg')return;goal('share',{method:m});
+ if(m==='native'){try{await navigator.share({files:[new File([SHARE.blob],'put-geroya.png',{type:'image/png'})],text:SHARE.info.text+' '+SHARE_URL})}catch(e){}}
+ else if(m==='dl'){const a=document.createElement('a');a.href=SHARE.url;a.download='put-geroya.png';document.body.appendChild(a);a.click();a.remove()}
+ else if(m==='tg'){const t=SHARE?SHARE.info.text:'Я прошёл «Путь героя». А какой герой ты?';window.open('https://t.me/share/url?url='+encodeURIComponent(SHARE_URL)+'&text='+encodeURIComponent(t),'_blank','noopener')}};
+function shareBlock(){return `<div class="panel" id="sharebox"><h2>Поделись своим путём</h2><p class="mut">Картинка для сторис и чатов: твой архетип, финал и ценности. Друзья узнают, какой ты герой, и смогут пройти свой путь.</p>
+ <img class="shimg" alt="Картинка с результатом" hidden><div class="btns" hidden>${B('shr:native','Поделиться')}${B('shr:tg','Отправить в Telegram','','alt')}${B('shr:dl','Скачать картинку','','alt')}</div></div>`}
 H.cont=()=>{S=loadSave();if(!S)return title();parStep();};
 H.start=()=>{goal('start');const m=S&&S.mode;S=newState();if(m==='shadow')S.mode=m;pickArch();};
 const SH_ABOUT='Путь Тени: цель та же — твоя, из твоих ценностей. Только идёшь ты к ней Тенью: в броне и с тёмными приёмами, которые бьют сильно и ничего не стоят. Но каждый приём делает броню толще, а с толстой бронёй до своей цели не дойти — только до башни. Стражи — твои старые знакомые: из этих страхов ты когда-то и вырос(ла). У Тени тоже есть своя Тень — это её светлый архетип, тот, кем ты был(а) до брони. В Пещере он ждёт тебя. Его нельзя победить, только впустить, и дальше к цели идти вместе.';
@@ -1211,9 +1263,10 @@ function ending(e){const E=isSh()?ENDS_SH[e]:ENDS[e];goal('finale',{end:endsKey(
  ${S.ins.length?`<p>Инсайты: ${S.ins.map(k=>{const i=INSIGHTS.find(x=>x.k===k);return `<span class="tag">${esc(i?i.n:'Я знаю, чего не хочу')}</span>`}).join('')}</p>`:''}
  </div>
  ${achNewBlock(achs)}
+ ${shareBlock()}
  <div class="panel"><h2>Разбор полётов</h2>${tips.map(t=>`<p>• ${t}</p>`).join('')}</div>
  <div class="panel"><h2>Если откликнулось</h2>${ads.map(L=>`<a class="ad" data-ym="${L.u.includes('t.me')?'telegram':L.u.includes('litres')?'litres':'site'}" href="${L.u}" target="_blank" rel="noopener"><b>${esc(L.t)}</b>${esc(L.d)}</a>`).join('')}</div>
- <div class="btns mt">${B('start','Пройти путь ещё раз')}${B('coll','Коллекция',S._collNew?'+'+S._collNew+' новых за этот путь':'','alt')}${B('home','На главную','','alt')}</div>`);}
+ <div class="btns mt">${B('start','Пройти путь ещё раз')}${B('coll','Коллекция',S._collNew?'+'+S._collNew+' новых за этот путь':'','alt')}${B('home','На главную','','alt')}</div>`);SHARE=null;shareMake(e);}
 H.home=()=>title();
 function debrief(){const t=[];const L=S.log;
  const bad=L.find(x=>x.cards.some(c=>GUARD[x.g].bad.includes(c)));
@@ -1237,7 +1290,7 @@ function debrief(){const t=[];const L=S.log;
  return t.slice(0,6);}
 function pickAds(){const gd=A().gd;const o=[LINKS.tg];o.push(['fail','impostor','critic'].includes(gd)?LINKS.books:LINKS.cons);o.push(S.sc.sh>=5||S.fails[gd]>=2?LINKS.help:o[1]===LINKS.books?LINKS.cons:LINKS.books);o.push(LINKS.sup);return [...new Set(o)];}
 
-window.__hp={get S(){return S},achGet,ACH,collGet,collStep,dailyToday,dailyStep,H,COMP,party,CARDS,cardInfo,restStep,rest2,PAR,PAR_SH,GPAR,GPAR_SH};
+window.__hp={get S(){return S},shareCard,shareInfo,achGet,ACH,collGet,collStep,dailyToday,dailyStep,H,COMP,party,CARDS,cardInfo,restStep,rest2,PAR,PAR_SH,GPAR,GPAR_SH};
 /* вход с лендинга: play.html#go — сразу к выбору героя, #go=seeker-f — сразу за этого героя (к выбору ценностей), #go=seeker-f-sh — за его Тень, #go=shadow — выбор Тени, #continue — продолжить сохранённый путь */
 (function(){const h=location.hash;if(/^#(go|continue|daily|collection)/.test(h))history.replaceState(null,'',location.pathname);
  if(h==='#continue'&&loadSave())return H.cont();
