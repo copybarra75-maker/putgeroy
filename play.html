@@ -81,6 +81,8 @@ button{font:inherit;cursor:pointer}
 .pick b{display:block}.pick small{color:var(--mut);font-size:13px;display:block;line-height:1.3}
 .pick.on{background:var(--acc);color:#1b1b2b}.pick.on small{color:#333}
 .pick:disabled{opacity:.5}
+.pick:not(:disabled){transition:transform .12s,box-shadow .12s,background .12s}.pick:not(:disabled):hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--line)}.pick:not(:disabled):active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.pick .go{display:block;margin-top:8px;text-align:center;font-weight:800;background:var(--acc);color:#1b1b2b;border:2px solid var(--line);border-radius:10px;padding:8px 10px}.pick.gen:hover{background:var(--acc);color:#1b1b2b}.pick.gen:hover .go{background:#fff}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:8px}
 .tc{border:3px solid var(--line);border-radius:12px;padding:8px 10px;background:light-dark(#eef6ff,#22305a);color:var(--ink);text-align:left;font:inherit;box-shadow:3px 3px 0 var(--line);position:relative}
 .tc.on{background:var(--acc);color:#1b1b2b}
@@ -604,7 +606,8 @@ H.qans=i=>{const ks=QUIZ[QI][1][+i][1];ks.forEach(k=>QSC[k]=(QSC[k]||0)+1);QLAST
  goal('landing_quiz_done',{arch:best,where:'play',mode:S.mode});S._qr=best;H.arch(best);};
 H.arch=k=>{S.arch=k;const a=A();const sh=isSh();const im=sh?'s':'h';const nn=x=>(sh?a.sh:a.n)[x==='f'?1:0];
  view(`${S._qr===k?`<p class="qres">${sh?'Твоя Тень по тесту':'Твой герой по тесту'}</p>`:''}<h2>${esc(nn('m'))}: какой облик?</h2><p>${esc(sh?'Тень героя «'+a.n[0]+'»: '+a.shd+'.':a.q)}</p>
- <div class="grid" style="max-width:420px">${['m','f'].map(x=>`<button class="pick" data-a="gen:${x}"><img src="img/${im}/${k}-${x}.webp" alt=""><b>${esc(nn(x))}</b></button>`).join('')}</div>
+ <p class="mut">Нажми на облик, чтобы отправиться в путь.</p>
+ <div class="grid" style="max-width:420px">${['m','f'].map(x=>`<button class="pick gen" data-a="gen:${x}" aria-label="Выбрать: ${esc(nn(x))}"><img src="img/${im}/${k}-${x}.webp" alt=""><b>${esc(nn(x))}</b><span class="go">Выбрать →</span></button>`).join('')}</div>
  <div class="panel"><h3>Сильные стороны</h3>${a.s.map(s=>`<span class="tag s">${esc(s)}</span>`).join('')}
  <h3 class="mt">Слабости</h3>${a.w.map(w=>`<span class="tag w">${esc(WEAK[w].n)}</span>`).join('')}
  <h3 class="mt">Главный Страж</h3><p>${esc(GUARD[a.gd].n)}</p>
