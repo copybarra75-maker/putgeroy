@@ -641,18 +641,19 @@ function obstStep(){const a=A();
  view(`<h2>Посмотри в лицо тому, что мешает</h2>${techGrow(2,'Шаг третий — препятствия и возможности. Назвать страх по имени — уже половина дела: так он перестаёт быть туманом и становится Стражем, с которым можно работать. А возможности — это твои карты техник. Последний шаг, решение, за тобой: нажми «Начать путь».')}${scene('img/'+GUARD[a.gd].img+'.webp',GUARD[a.gd].n,por())}
  <div class="panel"><p>Ты уже догадываешься. Это <b>${esc(GUARD[a.gd].n)}</b>. ${esc(GUARD[a.gd].look)}</p><div class="say"><b>${esc(GUARD[a.gd].n)}:</b> ${esc(GUARD[a.gd].ph[0])}</div>
  <p>Он встретит тебя на Пороге, в главе 4, и ещё раз — когда будет хуже всего.${isSh()?' Вы давно знакомы: именно из этого страха ты когда-то и вырос'+g('','ла')+'.':''} А пока собери стартовую руку.</p>
- <h3>Выбери 4 карты из 12</h3>
- <p class="mut">${isSh()?'Золотая рамка — твой фирменный тёмный приём: бьёт по этому Стражу сильнее всего. Тёмные приёмы бесплатные, но каждый раз Броня +1. Откажешься от фирменного приёма на привале — вернётся дар твоего светлого архетипа.':'Золотая карта — дар твоего архетипа: против этого Стража она бьёт в 1,5 раза сильнее.'} Джокер — кот в мешке: карта откроется, когда возьмёшь его. Выбрано: <b>${S._pick.length} из 4</b>.</p>
+ <h3>Собери стартовую руку: выбери 4 карты из 12</h3>
+ <p class="mut">${isSh()?'Золотая рамка — твой фирменный тёмный приём: бьёт по этому Стражу сильнее всего. Тёмные приёмы бесплатные, но каждый раз Броня +1. Откажешься от фирменного приёма на привале — вернётся дар твоего светлого архетипа.':'Золотая карта — дар твоего архетипа: против этого Стража она бьёт в 1,5 раза сильнее.'} Джокер — кот в мешке: карта откроется, когда возьмёшь его. Нажми на карту — ниже появится описание техники. Выбрано: <b>${S._pick.length} из 4</b>.</p>
  <div class="cards hpick">${S._offer.map((k,i)=>ocard(i)).join('')}</div>
+ ${S._hpLast&&CARDS[S._hpLast]?cardInfo(S._hpLast):''}
  <div class="btns">${B('hstart','Начать путь',S._pick.length<4?'выбери ещё '+(4-S._pick.length):'',S._pick.length===4?'':'alt',S._pick.length!==4)}</div></div>`);}
 /* карта в выборе стартовой руки: джокер рубашкой вверх, пока его не взяли */
 function ocard(i){let k=S._offer[i];const on=S._pick.includes(i);
  if(k.startsWith('J:')&&!S._jrev[i]){const d=k==='J:d';return `<button class="tc jk ${d?'dark':''} ${on?'pk':''}" data-a="hp:${i}"><span class="sc">?</span><b>🃏 ${d?'Тёмный':'Светлый'} джокер</b><small>${d?'Случайный приём из колоды Тени':'Случайная техника из колоды героя'}</small><small>откроется, когда возьмёшь</small></button>`}
  if(S._jrev[i])k=S._jrev[i];return tcard(k,false,false,false,!!S._jrev[i]).replace('class="tc ','class="tc '+(on?'pk ':'')).replace('data-a="card:'+k+'"','data-a="hp:'+i+'"');}
-H.hp=i=>{i=+i;const j=S._pick.indexOf(i);if(j>=0)S._pick.splice(j,1);else if(S._pick.length<4){S._pick.push(i);const k=S._offer[i];
-  if(k.startsWith('J:')&&!S._jrev[i]){const d=k==='J:d';const taken=S._offer.concat(Object.values(S._jrev));const pool=Object.keys(CARDS).filter(x=>!!CARDS[x].dark===d&&!CARDS[x].sig&&!taken.includes(x));S._jrev[i]=R(pool);toast((d?'Тёмный':'Светлый')+' джокер: «'+CARDS[S._jrev[i]].n+'»')}}
+H.hp=i=>{i=+i;const j=S._pick.indexOf(i);S._hpLast=null;if(j>=0)S._pick.splice(j,1);else if(S._pick.length<4){S._pick.push(i);const k=S._offer[i];
+  if(k.startsWith('J:')&&!S._jrev[i]){const d=k==='J:d';const taken=S._offer.concat(Object.values(S._jrev));const pool=Object.keys(CARDS).filter(x=>!!CARDS[x].dark===d&&!CARDS[x].sig&&!taken.includes(x));S._jrev[i]=R(pool);toast((d?'Тёмный':'Светлый')+' джокер: «'+CARDS[S._jrev[i]].n+'»')}S._hpLast=S._jrev[i]||k;}
  else toast('Уже 4 карты: сними одну, чтобы взять другую');obstStep();};
-H.hstart=()=>{if(S._pick.length!==4)return;S.hand=S._pick.map(i=>S._jrev[i]||S._offer[i]);delete S._offer;delete S._pick;delete S._jrev;H.chap();};
+H.hstart=()=>{if(S._pick.length!==4)return;S.hand=S._pick.map(i=>S._jrev[i]||S._offer[i]);delete S._offer;delete S._pick;delete S._jrev;delete S._hpLast;H.chap();};
 function tcard(k,on,best,dis,jk){const c=CARDS[k];const lv=(S.use[k]||0)>=3;return `<button class="tc ${on?'on':''} ${best?'best':''} ${c.dark?'dark':''} ${c.sig?'sig':''}" data-a="card:${k}" ${dis?'disabled':''}><span class="sc">${cost(k)} Э</span><b>${jk?'🃏 ':''}${esc(c.n)}${lv?' ★':''}</b><small>${esc(c.sc)} · ${esc(c.t)}</small><small>${c.b?'+'+(c.b+(lv?5:0))+'%':''}${c.fx?(c.b?' · ':'')+esc(shT(c.fx)):''}</small></button>`}
 
 /* ================= ГЛАВА ================= */
@@ -661,19 +662,19 @@ H.chap=()=>{S.step='card';S.acts=0;S.pace=false;S.mentorBoost=false;S.chLog=[];S
  if(CH[S.ch].map&&!S.loc)return mapStep();
  save();metaStep();};
 function mapStep(){S.step='map';hud(true);const left=Object.keys(LOCS).filter(k=>!S.locs.includes(k));const opts=shuffle(left).slice(0,S.ch===7?2:3);
- view(`<h2>Карта мира: куда дальше?</h2><p>Впереди Испытания. Каждая земля проверяет по-своему. Выбери, куда идти в главе ${S.ch}.</p>
+ view(`<h2>Выбери, куда идти дальше</h2><p>Впереди Испытания. Каждая земля проверяет по-своему. Выбери, куда идти в главе ${S.ch}.</p>
  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${opts.map(k=>{const L=LOCS[k];return `<button class="pick" data-a="loc:${k}"><img src="img/l/${k}.webp" alt="" style="aspect-ratio:3/2"><b>${esc(L.n)}</b><small>Страж: ${esc(GUARD[L.g].n)}. Награда: ${esc(shT(L.rwt))}</small></button>`}).join('')}</div>`);}
 H.loc=k=>{S.loc=k;S.locs.push(k);save();metaStep();};
 function metaStep(){hud(true);const cs=shuffle(META).slice(0,3);S._meta=cs;const c=CH[S.ch];
  const txt=c.map?LOCS[S.loc].t:gt((isSh()&&CH_SH[S.ch])||c.t);
  view(`${scene(chBg(),`Глава ${S.ch}. ${chName()}${c.pl?' · '+c.pl:''}`)}
- <div class="panel">${flush()}<p>${esc(txt)}</p>${S.ch===8?fallText():''}<h3>Карта-образ главы</h3><p class="mut">Вытяни карту, которая сейчас откликается.</p>
+ <div class="panel">${flush()}<p>${esc(txt)}</p>${S.ch===8?fallText():''}<h3>Вытяни карту-образ главы</h3><div class="tech"><p class="tl">Техника: метафорические карты</p><p>Образ обходит внутреннего цензора: про картинку проще сказать правду, чем про себя. Не выбирай «правильную» карту, бери ту, что откликнулась первой, и смотри, что ты в ней увидишь.</p></div>
  <div class="btns">${cs.map((m,i)=>B('meta:'+i,esc(m.n),'','alt')).join('')}</div></div>`);}
 function fallText(){if(S._fallDone)return'';S._fallDone=true;
  const lp=S.hand.filter(c=>!CARDS[c].sig);const lost=S.hand.length>2&&lp.length?R(lp):null;if(lost)S.hand=S.hand.filter(c=>c!==lost);add({en:-2,br:-1});
  if(S.comp.mentor==='on'){S.comp.mentor='gone';toast('Наставник остался у моста: «Дальше сам'+g('','а')+'. Ты готов'+g('','а')+'»')}
  return `<div class="say"><b>Падение.</b> ${lost?'В пропасть улетела карта «'+esc(CARDS[lost].n)+'». ':''}Главный Страж уже ждёт внизу, у обломков моста. Он стал больше.</div>`;}
-H.meta=i=>{const m=S._meta[+i];view(`${scene(chBg(),`Карта: ${m.n}`)}<div class="panel"><h3>${esc(m.n)}. Что она для тебя значит?</h3>
+H.meta=i=>{const m=S._meta[+i];view(`${scene(chBg(),`Карта: ${m.n}`)}<div class="panel"><h3>${esc(m.n)}. Выбери, что она для тебя значит</h3><p class="mut">Первый отклик — самый честный.</p>
  <div class="btns">${B('metap:'+i+':a',esc(m.a[0]),'','alt')}${B('metap:'+i+':b',esc(m.b[0]),'','alt')}</div></div>`);};
 H.metap=(i,w)=>{const m=S._meta[+i];add(m[w][1]);S.chLog.push(`Карта «${m.n}»: ${m[w][0].toLowerCase()}`);dayStart();};
 function dayStart(){S.step='day';
@@ -693,8 +694,8 @@ function dayStep(){if(dead())return;const acts=[];const full=S.acts>=3;
  if(!S._qdid)for(const [v,i] of qStep())acts.push(B('quest:'+v,`История «${v}» · ${i+1}/3`,'1 Э','',full||S.sc.en<1));
  const cs=Object.keys(S.comp).filter(k=>S.comp[k]==='on');
  view(`${scene(chBg(),`Глава ${S.ch}. День`,por(),cs.length?`img/${COMP[cs[cs.length-1]].img}.webp`:null)}<div class="panel">${flush()}
- <p>${esc(S._ev||'')}</p><h3>Дела дня</h3><p class="mut">Можно сделать до 3 дел (сделано: ${S.acts}). Энергия: ${S.sc.en}.</p>
- <div class="btns">${acts.join('')}</div><h3 class="mt">Дорога</h3>${roads()}</div>`);}
+ <p>${esc(S._ev||'')}</p><h3>Выбери, чем займёшься сегодня</h3>${S._newCard&&CARDS[S._newCard]?`<p><b>${isSh()?'Новый приём':'Новая техника'} в руке:</b></p>`+cardInfo(S._newCard):''}<p class="mut">Можно сделать до 3 дел (сделано: ${S.acts}). Энергия: ${S.sc.en}.</p>
+ <div class="btns">${acts.join('')}</div><h3 class="mt">Дорога</h3>${roads()}</div>`);S._newCard=null;}
 function roads(){
  if(S.onFalse) return `<p>Ты всё ещё на блестящей дороге «${esc(S._fname)}». Что-то в ней не так.</p><div class="btns">${B('leave','Сойти с неё','1 Э: Ясность +2')}${B('stayfalse','Идти дальше','кажется, так быстрее','alt')}</div>`;
  if(S.ch===1) return `<div class="btns">${B('road:go','Ответить на зов','шаг в путь')}${B('road:later','Отложить на потом','Энергия +1, Смелость −1','alt')}</div>`;
@@ -705,7 +706,7 @@ function hasFake(){return S.ch===2||S.ch===10||(CH[S.ch].map&&LOCS[S.loc].fake)}
 function fake(){if(!hasFake())return'';if(!S._fake){S._fake=(S.vals.includes('Признание')&&S.loc==='fair')?FALSE[0]:R(FALSE)}
  const see=S.sc.cl>=5||S.comp.cat==='on';return B('road:false',esc(S._fake[0]),see?(S.comp.cat==='on'&&S.sc.cl<5?'Кот фыркает: «'+esc(S._fake[1])+'»':'Надпись проступает: «'+esc(S._fake[1])+'»'):'короче и ярче','alt');}
 H.rest=()=>{S.acts++;S.rests++;add({en:2});dayStep();};
-H.train=()=>{S.acts++;add({en:-1});if(S.hand.length<HAND){const pool=learnPool();const k=R(pool);S.hand.push(k);toast((isSh()?'Новый приём: ':'Новая карта: ')+CARDS[k].n)}else add({br:1});dayStep();};
+H.train=()=>{S.acts++;add({en:-1});if(S.hand.length<HAND){const pool=learnPool();const k=R(pool);S.hand.push(k);S._newCard=k;toast((isSh()?'Новый приём: ':'Новая карта: ')+CARDS[k].n)}else add({br:1});dayStep();};
 H.talk=k=>{S.acts++;S._talked[k]=1;add({en:-1});
  if(k==='mentor'){add({cl:1});S.mentorBoost=true}else if(k==='fellow')add({sup:1});else if(k==='cat')add({cl:1});else add({br:1});
  const b=S.beat[k]||0;if(b>=3){toast(COMP[k].n+': '+R(['«Идём, идём»','«Я рядом»','«Не отвлекайся»']));return dayStep()}
@@ -879,17 +880,17 @@ function restStep(){S.step='rest';S.rests++;hud(true);const opts=shuffle(INSIGHT
  S._rw=(S.passed[S.ch]||S.ch===3)&&S.hand.length<HAND?shuffle(learnPool()).slice(0,2):[];
  if(!opts.length)return rest2();
  view(`${scene(chBg(),'Привал',por())}<div class="panel">${flush()}
- <h3>Что ты понял${g('','а')} в этой главе?</h3><div class="btns" style="flex-direction:column;align-items:flex-start">${opts.map((o,i)=>B('ins:'+i,esc(insN(o)),esc(shT(o.t)),'alt')).join('')}</div>
+ <h3>Выбери, что ты понял${g('','а')} в этой главе</h3><div class="tech"><p class="tl">Техника: рефлексия на привале</p><p>Опыт становится навыком, только когда его назвали. В коучинге и терапии каждую сессию заканчивают вопросом «что я забираю с собой?». Выбери вывод, который ближе всего к правде.</p></div><div class="btns" style="flex-direction:column;align-items:flex-start">${opts.map((o,i)=>B('ins:'+i,esc(insN(o)),esc(shT(o.t)),'alt')).join('')}</div>
  <div class="log">${S.chLog.map(esc).join(' · ')}</div></div>`);}
 H.ins=i=>{const o=S._ins[+i];S.ins.push(o.k);toast('Инсайт: '+insN(o));
  if(o.k==='support')add({sup:2});if(o.k==='own')add({cl:2});if(o.k==='step')add({br:1});if(o.k==='shadow')add({sh:-2});if(o.k==='small')add({en:2});rest2();};
 function rest2(){const items=[];
  if(S._fg.length)items.push(`<h3>Переплавка</h3><p>Ты прош${g('ёл','ла')} Стража вопреки слабости. Её можно переплавить в силу.</p><div class="btns">${S._fg.map(w=>B('forge:'+w,esc(WEAK[w].n)+' → '+esc(WEAK[w].f),'','alt')).join('')}</div>`);
- if(S._rw.length)items.push(`<h3>${S.ch===3?'Наставник протягивает две карты':'Новая карта в награду'}</h3><div class="cards">${S._rw.map(x=>`<button class="tc" data-a="reward:${x}"><b>${esc(CARDS[x].n)}</b><small>${esc(CARDS[x].sc)} · ${esc(CARDS[x].t)}</small><small>${CARDS[x].b?'+'+CARDS[x].b+'%':''} ${esc(shT(CARDS[x].fx))}</small></button>`).join('')}</div>`);
+ if(S._rw.length)items.push(`<h3 class="mt">${S.ch===3?'Наставник протягивает две карты: выбери одну':'Выбери новую технику в награду'}</h3><p class="mut">Нажми на карту, чтобы прочитать о технике, и забери её.</p><div class="cards">${S._rw.map(x=>tcard(x,S._rwSel===x).replace('data-a="card:'+x+'"','data-a="rwsel:'+x+'"')).join('')}</div>${S._rwSel?cardInfo(S._rwSel)+`<div class="btns">${B('reward:'+S._rwSel,'Взять «'+esc(CARDS[S._rwSel].n)+'»')}</div>`:''}`);
  if((S.ch===3||S.ch===7||S.ch===10||S._grow)&&!S['ref'+S.ch])items.push(`<h3>Уточнить цель?</h3><p>Сейчас: «${esc(S.goal)}».</p><div class="btns">${B('refine','Уточнить','Ясность +1'+(S.vals.includes(S.goalV)?', Своё +1':''),'alt')}</div>`);
  if((S.ch>=5&&S.ch<=9)&&!S.sold&&S.weak.length&&!S._sellOff)items.push(`<h3>Трикстер шепчет</h3><p>«Продай мне слабость. Прямо сейчас станешь смелее. Подвоха нет. Ну, маленький.»</p><div class="btns">${S.weak.map(w=>B('sell:'+w,'Продать: '+esc(WEAK[w].n),'Смелость +1, но переплавить её уже не выйдет','alt')).join('')}</div>`);
  if((S.ch===4||S.ch===8)&&!S.adShown&&S.fails[A().gd]){S.adShown=true;const L=LINKS.tg;items.push(`<h3>Совет Наставника</h3><p>«Со страхами удобнее работать не только в игре. Загляни сюда, там упражнения на каждый день».</p><a class="ad" data-ym="${L.u.includes('t.me')?'telegram':L.u.includes('litres')?'litres':'site'}" href="${L.u}" target="_blank" rel="noopener"><b>${esc(L.t)}</b>${esc(L.d)}</a>`)}
- if(isSh()&&!S._dropOff){const dk=S.hand.filter(x=>CARDS[x].dark);if(dk.length)items.push(`<h3>Сложить оружие?</h3><p>Тёмные приёмы работают, в этом их коварство. Можно отказаться от одного: броня станет легче, а взамен придёт светлый двойник приёма.</p><div class="btns">${dk.map(x=>B('drop:'+x,'Отказаться: '+esc(CARDS[x].n),'Броня −1, Ясность +1'+(twin(x)&&!S.hand.includes(twin(x))?', взамен: «'+esc(CARDS[twin(x)].n)+'»':''),'alt')).join('')}</div>`)}
+ if(isSh()&&!S._dropOff){const dk=S.hand.filter(x=>CARDS[x].dark);if(dk.length)items.push(`<h3 class="mt">Сложи оружие: откажись от одного приёма</h3><p>Тёмные приёмы работают, в этом их коварство. Можно отказаться от одного: броня станет легче, а взамен придёт светлый двойник приёма.</p>${dk.filter(x=>twin(x)&&CARDS[twin(x)]).map(x=>`<p class="mut" style="font-size:14px"><b>${esc(CARDS[x].n)}</b> → <b>${esc(CARDS[twin(x)].n)}</b> (${esc(CARDS[twin(x)].sc)}): ${esc(gt(CARDS[twin(x)].t))}</p>`).join('')}<div class="btns">${dk.map(x=>B('drop:'+x,'Отказаться: '+esc(CARDS[x].n),'Броня −1, Ясность +1'+(twin(x)&&!S.hand.includes(twin(x))?', взамен: «'+esc(CARDS[twin(x)].n)+'»':''),'alt')).join('')}</div>`)}
  S._grow=false;S._sellOff=true;
  view(`${scene(chBg(),'Привал',por())}<div class="panel">${flush()}${items.join('')||'<p>Тихий вечер. Можно просто посидеть.</p>'}
  <div class="btns mt">${B('next',S.ch<LAST?'В путь: глава '+(S.ch+1):'К финалу')}</div></div>`);}
@@ -897,7 +898,8 @@ H.drop=x=>{S.hand=S.hand.filter(c=>c!==x);S._dropOff=true;S.dropped=(S.dropped||
  if(tw&&CARDS[tw]&&!S.hand.includes(tw)){S.hand.push(tw);if(CARDS[x].sig)S.gotSig=true;S.twins=(S.twins||0)+1;toast('Приём «'+CARDS[x].n+'» остался на обочине. А в руке потеплело: '+(CARDS[x].sig?'вернулся дар':'пришла техника')+' «'+CARDS[tw].n+'»');}
  else toast('Приём «'+CARDS[x].n+'» остался на обочине');rest2();};
 H.forge=w=>{S.weak=S.weak.filter(x=>x!==w);S.forged.push(w);S._fg=[];toast(WEAK[w].n+' → '+WEAK[w].f);rest2();};
-H.reward=x=>{if(S.hand.length<HAND)S.hand.push(x);S._rw=[];toast('Новая карта: '+CARDS[x].n);rest2();};
+H.rwsel=x=>{if(!S._rw.includes(x))return;S._rwSel=S._rwSel===x?null:x;rest2();};
+H.reward=x=>{if(S.hand.length<HAND)S.hand.push(x);S._rw=[];S._rwSel=null;toast('Новая карта: '+CARDS[x].n);rest2();};
 H.refine=()=>{S['ref'+S.ch]=1;S.refined++;add({cl:1});if(S.vals.includes(S.goalV))add({own:1});rest2();};
 H.sell=w=>{S.weak=S.weak.filter(x=>x!==w);S.sold=true;add({br:1});toast('Сделка заключена. Трикстер хихикает');rest2();};
 H.next=()=>{if(S.ch>=LAST)return finale();S.ch++;S.loc=CH[S.ch].map?null:S.loc;S._sellOff=false;S._dropOff=false;H.chap();};
@@ -954,7 +956,7 @@ function debrief(){const t=[];const L=S.log;
  return t.slice(0,6);}
 function pickAds(){const gd=A().gd;const o=[LINKS.tg];o.push(['fail','impostor','critic'].includes(gd)?LINKS.books:LINKS.cons);o.push(S.sc.sh>=5||S.fails[gd]>=2?LINKS.help:o[1]===LINKS.books?LINKS.cons:LINKS.books);o.push(LINKS.sup);return [...new Set(o)];}
 
-window.__hp={get S(){return S},H};
+window.__hp={get S(){return S},H,CARDS,cardInfo,restStep,rest2};
 /* вход с лендинга: play.html#go — сразу к выбору героя, #go=seeker-f — сразу за этого героя (к выбору ценностей), #go=seeker-f-sh — за его Тень, #go=shadow — выбор Тени, #continue — продолжить сохранённый путь */
 (function(){const h=location.hash;if(/^#(go|continue)/.test(h))history.replaceState(null,'',location.pathname);
  if(h==='#continue'&&loadSave())return H.cont();
