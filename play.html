@@ -131,6 +131,8 @@ input[type=range]{width:100%;max-width:420px;accent-color:var(--hot)}
 .scene.hitfx::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 70% 45%,rgba(255,240,170,.85),rgba(255,207,51,0) 60%);animation:hitfx .6s ease-out both;pointer-events:none}@keyframes hitfx{from{opacity:1}to{opacity:0}}
 .tc{transition:transform .15s}.tc.on{transform:translateY(-4px) rotate(-1deg)}.tc:active{transform:scale(.96)}
 @media(prefers-reduced-motion:reduce){#app.vin,.scene.shake,.scene.hitfx::after{animation:none}.tc.on{transform:none}}
+.diary h3{font-size:15px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}.diary p,.diary li{max-width:70ch}.diary ul{margin:.2em 0 .6em;padding-left:1.2em}
+@media print{body{background:#fff;color:#000}.hud,#sndui,.noprint{display:none!important}.diary{border:0;box-shadow:none}}
 </style>
 </head>
 <body>
@@ -652,7 +654,7 @@ function title(){hud(false);const seen=endsSeen();const sv=loadSave();
  <ul class="sell"><li><b>12 архетипов.</b> Узнай, какой герой ведёт тебя по жизни и какая у него Тень. А можно сыграть и за саму Тень: идти к своей цели в броне и с тёмными приёмами.</li><li><b>Стражи-страхи.</b> Провал, отвержение, самозванец, внутренний критик — и рабочие техники из КПТ, ACT, коучинга и других направлений.</li><li><b>8 финалов и разбор.</b> В конце игра покажет, где ты шёл к своей цели, а где — к чужой.</li></ul>
  <p class="mut">Игру придумал практикующий КПТ-психолог Андрей Петрушин. Бесплатно, без регистрации, работает на телефоне, прогресс сохраняется.</p>
  <div class="btns">${sv?B('cont','Продолжить путь',`${esc(svName(sv))}, глава ${sv.ch} из ${LAST}`):''}${B('start',sv?'Новый путь':'Начать свой путь — бесплатно','',sv?'alt':'')}${B('quick','Быстрая партия: один Страж','5 минут, случайный герой','alt')}</div>
- ${dailyBlock()}${collBlock()}
+ ${dailyBlock()}${collBlock()}${diaryGet().length?`<div class="btns">${B('diary:0','Мои дневники',diaryGet().length+' '+(diaryGet().length===1?'путь':diaryGet().length<5?'пути':'путей'),'alt')}</div>`:''}
  ${seen.length?(()=>{const h=seen.filter(k=>!k.startsWith('sh:')),d=seen.filter(k=>k.startsWith('sh:')).map(k=>k.slice(3));return `<p class="mt mut">Открытые финалы героя: ${h.length} из 8${d.length?` · Тени: ${d.length} из 9`:''}</p><div class="ends">${h.map(k=>`<span class="tag">${esc(ENDS[k].n)}</span>`).join('')}${d.map(k=>`<span class="tag" style="background:var(--sh);color:#fff">${esc(ENDS_SH[k].n)}</span>`).join('')}</div>`})():''}</div></div>`);}
 /* ================= ПРИТЧА И КАРТА ДНЯ =================
    Раз в сутки (по местному времени) открывается притча и карта-совет; одинаковые для всех игроков в этот день.
@@ -876,6 +878,46 @@ const SND=(()=>{let ctx=null,master=null,musG=null,musT=null,step=0;let pref={sf
  return{play,ui,pref:()=>pref}})();
 /* анимации: тряска сцены при ударе Стража, вспышка при попадании */
 function fxScene(cls){const sc=document.querySelector('#app .scene');if(!sc)return;sc.classList.remove('shake','hitfx');void sc.offsetWidth;sc.classList.add(cls)}
+/* ================= ДНЕВНИК ГЕРОЯ =================
+   Путь записывается по главам (S.jr — в начале ночи каждой главы) и в финале превращается в историю от первого лица.
+   Дневник можно скачать (.txt), распечатать/сохранить в PDF, скопировать; последние 5 хранятся в localStorage 'hero-path-diary'. */
+function jrPush(){if(!S||S.quick)return;S.jr=S.jr||[];if(S.jr.some(x=>x.ch===S.ch))return;const c=CH[S.ch];
+ S.jr.push({ch:S.ch,n:chName(),pl:c.map&&S.loc?'':(c.pl||''),log:S.chLog.slice()})}
+const verb=(m,f)=>g(m,f);
+function diaryLines(e){const E=isSh()?ENDS_SH[e]:ENDS[e];const L=[];const date=new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+ L.push({h:`Дневник ${isSh()?'Тени':'героя'}: ${nm()}`});L.push({m:date+' · putgeroy.ru'});
+ L.push({p:`Я ${isSh()?verb('шёл','шла')+' Тенью — '+nm()+', тень героя «'+lnm()+'»':'—'+' '+nm()}. Меня вели ценности: ${S.vals.join(', ')||'—'}. Цель: «${S.goal||'—'}».`});
+ for(const j of (S.jr||[])){const parts=[];const lg=S.log.filter(x=>x.ch===j.ch);
+  for(const x of lg){const gn=gName(x.g),cs=[...new Set(x.cards.filter(c=>CARDS[c]))].map(c=>'«'+CARDS[c].n+'»');
+   if(x.res==='ok')parts.push(`Я встретил${verb('','а')} Стража «${gn}»${cs.length?' и ответил'+verb('','а')+' ему: '+cs.join(', '):''}. Он отступил.`);
+   else if(x.res==='fail')parts.push(`Страж «${gn}» оказался сильнее${cs.length?', хотя я пробовал'+verb('','а')+' '+cs.join(', '):''}.`);
+   else if(x.res==='bypass')parts.push(`Перед Стражем «${gn}» я послушал${verb('','а')} испуганного ребёнка и обош${verb('ёл','ла')} встречу стороной.`);
+   else if(x.res==='trick')parts.push(`Трикстер показал короткую дорогу в обход Стража «${gn}», и я ею воспользовал${verb('ся','ась')}.`)}
+  const notes=j.log.filter(t=>!/^(Пройден|Обход):|^Встреча обойдена/.test(t));
+  L.push({c:`Глава ${j.ch}. ${j.n}${j.pl?' — '+j.pl:''}`,p:parts.join(' ')||'Глава без встреч со Стражем: дорога, люди, мысли.',n:notes});}
+ const cs=Object.keys(S.comp);if(cs.length)L.push({c:'Кто шёл со мной',p:cs.map(k=>COMP[k].n+(S.comp[k]==='left'?' (ушёл, когда я не поддержал'+verb('','а')+')':S.comp[k]==='gone'?' (остался у моста)':'')).join(', ')+'.'});
+ if(S.forged.length||S.ins.length)L.push({c:'Что я в себе нашёл'.replace('нашёл',verb('нашёл','нашла')),p:[S.forged.length?'Переплавил'+verb('','а')+' слабости: '+S.forged.map(w=>WEAK[w].n+' → '+WEAK[w].f).join(', ')+'.':'',S.ins.length?'Инсайты: '+S.ins.map(k=>{const i=INSIGHTS.find(x=>x.k===k);return i?insN(i):'Я знаю, чего не хочу'}).join('; ')+'.':''].filter(Boolean).join(' ')});
+ L.push({c:'Финал: '+E.n,p:gt(E.t)});
+ const tips=debrief().map(t=>t.replace(/<[^>]+>/g,''));if(tips.length)L.push({c:'Разбор',n:tips});
+ if(S.refl&&S.refl.length)L.push({c:'Мои ответы себе',n:S.refl.map(r=>`Глава ${r.ch}. ${r.q} — ${r.a}`)});
+ return L}
+function diaryText(L){return L.map(x=>[x.h,x.m,x.c?'\n'+x.c.toUpperCase():null,x.p,...(x.n||[]).map(t=>'• '+t)].filter(Boolean).join('\n')).join('\n')}
+function diaryHTML(L){return L.map(x=>(x.h?`<h2>${esc(x.h)}</h2>`:'')+(x.m?`<p class="mut">${esc(x.m)}</p>`:'')+(x.c?`<h3 class="mt">${esc(x.c)}</h3>`:'')+(x.p?`<p>${esc(x.p)}</p>`:'')+(x.n&&x.n.length?`<ul>${x.n.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'')).join('')}
+function diaryStore(e){try{const L=diaryLines(e);const d=JSON.parse(localStorage.getItem('hero-path-diary')||'[]');d.unshift({t:Date.now(),name:nm(),end:(isSh()?ENDS_SH[e]:ENDS[e]).n,L});localStorage.setItem('hero-path-diary',JSON.stringify(d.slice(0,5)));}catch(x){}}
+function diaryGet(){try{return JSON.parse(localStorage.getItem('hero-path-diary')||'[]')}catch(e){return[]}}
+let DIARY_I=0;
+function diaryStep(i){hud(false);DIARY_I=+i||0;const d=diaryGet()[DIARY_I];if(!d)return title();goal('diary_open');const ds=diaryGet();
+ view(`<div class="diary panel">${diaryHTML(d.L)}</div>
+ <div class="btns noprint">${B('dsave:txt','Скачать дневник','файл .txt')}${B('dsave:print','Сохранить в PDF','или распечатать','alt')}${B('dsave:copy','Скопировать текст','','alt')}</div>
+ <div class="panel noprint"><h2>Что дальше</h2><p>Дневник — хороший повод для честного разговора с собой. А если хочется разобрать свой путь вместе с психологом или почитать про своих Стражей подробнее:</p>
+ ${[LINKS.cons,LINKS.books,LINKS.tg].map(L=>`<a class="ad" data-ym="${L.u.includes('t.me')?'telegram':L.u.includes('litres')?'litres':'site'}" href="${L.u}" target="_blank" rel="noopener"><b>${esc(L.t)}</b>${esc(L.d)}</a>`).join('')}</div>
+ ${ds.length>1?`<div class="panel noprint"><h3>Другие мои дневники</h3>${ds.map((x,j)=>j===DIARY_I?'':B('diary:'+j,esc(x.name)+' · '+esc(x.end),new Date(x.t).toLocaleDateString('ru-RU'),'alt')).join('')}</div>`:''}
+ <div class="btns noprint">${B('home','На главную','','alt')}</div>`);}
+H.diary=i=>diaryStep(i);
+H.dsave=async m=>{const d=diaryGet()[DIARY_I];if(!d)return;goal('diary_save',{m});const txt=diaryText(d.L);
+ if(m==='txt'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));a.download='dnevnik-geroya.txt';document.body.appendChild(a);a.click();a.remove();}
+ else if(m==='print')window.print();
+ else if(m==='copy'){try{await navigator.clipboard.writeText(txt);toast('Текст дневника скопирован')}catch(e){toast('Не получилось скопировать. Попробуй «Скачать»')}const el=document.querySelector('.diary');if(el)el.insertAdjacentHTML('afterbegin',flush())}};
 H.cont=()=>{S=loadSave();if(!S)return title();parStep();};
 H.start=()=>{goal('start');const m=S&&S.mode;S=newState();if(m==='shadow')S.mode=m;pickArch();};
 const SH_ABOUT='Путь Тени: цель та же — твоя, из твоих ценностей. Только идёшь ты к ней Тенью: в броне и с тёмными приёмами, которые бьют сильно и ничего не стоят. Но каждый приём делает броню толще, а с толстой бронёй до своей цели не дойти — только до башни. Стражи — твои старые знакомые: из этих страхов ты когда-то и вырос(ла). У Тени тоже есть своя Тень — это её светлый архетип, тот, кем ты был(а) до брони. В Пещере он ждёт тебя. Его нельзя победить, только впустить, и дальше к цели идти вместе.';
@@ -1265,7 +1307,7 @@ H.bypass=()=>{add({br:-1,sh:1});S.chLog.push('Обход: '+gName(guardKey()));i
 H.night=()=>nightStep();
 
 /* ================= НОЧЬ И ПРИВАЛ ================= */
-function nightStep(){if(S.quick)return quickEnd();S.step='night';const bad=S.sc.sh>=5;hud(true);if(moralStep())return;
+function nightStep(){if(S.quick)return quickEnd();jrPush();S.step='night';const bad=S.sc.sh>=5;hud(true);if(moralStep())return;
  if(bad){S._dream=null;view(`${scene(chBg(),'Ночь',null,spor())}<div class="panel">${flush()}
  <p>${isSh()?`Снится сон без чудовищ: лабиринт, а в конце каждого коридора стоит ${esc(shn())} и протягивает тебе руку. Почему-то это страшнее любого кошмара.`:`Снится кошмар: лабиринт, а в конце каждого коридора стоит ${esc(shn())} и ждёт. Шаги всё ближе.`}</p>
  <div class="btns">${B('dream:look',isSh()?'Взять за руку':'Посмотреть в лицо',shT('Тень −1, Смелость +1'))}${B('dream:wake','Проснуться',S.ins.includes('feel')?'просто проснуться':'Энергия −1','alt')}</div></div>`);return}
@@ -1314,11 +1356,11 @@ function finale(){const own=S.own;let e;const helpedAll=S.helped>=2||S.qdone.inc
  /* у Тени главное — своя цель; встреча с Тенью — утешительный финал, если до цели не дошёл */
  else if(isSh()&&S.acceptShadow&&S.sc.sh<=3&&!S.sold)e='shadow';
  else e='path';ending(e);}
-function ending(e){if(S.quick)return quickEnd();const E=isSh()?ENDS_SH[e]:ENDS[e];goal('finale',{end:endsKey(e)});hud(false);collSync();
+function ending(e){if(S.quick)return quickEnd();jrPush();const E=isSh()?ENDS_SH[e]:ENDS[e];goal('finale',{end:endsKey(e)});hud(false);collSync();
  try{const s=endsSeen();if(!s.includes(endsKey(e))){s.push(endsKey(e));localStorage.setItem('hero-path-ends',JSON.stringify(s))}}catch(x){}
  try{localStorage.removeItem('hero-path-save')}catch(x){}
  const img=e==='shadow'&&!isSh()?spor():por();const bg=e==='comfort'?'bg/ch2':e==='burn'?'l/swamp':S.reached?'bg/ch7':'bg/ch8';
- S._end=e;const achs=achCheck();
+ S._end=e;const achs=achCheck();diaryStore(e);
  const tips=debrief();const ads=pickAds();
  const cs=Object.keys(S.comp);
  view(`${scene('img/'+bg+'.webp','Финал: '+E.n,img,e==='shadow'?(isSh()?spor():por()):null)}<div class="panel">
@@ -1331,6 +1373,7 @@ function ending(e){if(S.quick)return quickEnd();const E=isSh()?ENDS_SH[e]:ENDS[e
  ${S.ins.length?`<p>Инсайты: ${S.ins.map(k=>{const i=INSIGHTS.find(x=>x.k===k);return `<span class="tag">${esc(i?i.n:'Я знаю, чего не хочу')}</span>`}).join('')}</p>`:''}
  </div>
  ${achNewBlock(achs)}
+ <div class="panel"><h2>Дневник твоего пути</h2><p>Вся дорога по главам, как история от первого лица: кого ты встретил${g('','а')}, чем ответил${g('','а')} Стражам, кто шёл рядом и чем всё кончилось. Его можно сохранить и перечитать.</p><div class="btns">${B('diary:0','Открыть дневник')}</div></div>
  ${shareBlock()}
  <div class="panel"><h2>Разбор полётов</h2>${tips.map(t=>`<p>• ${t}</p>`).join('')}</div>
  <div class="panel"><h2>Если откликнулось</h2>${ads.map(L=>`<a class="ad" data-ym="${L.u.includes('t.me')?'telegram':L.u.includes('litres')?'litres':'site'}" href="${L.u}" target="_blank" rel="noopener"><b>${esc(L.t)}</b>${esc(L.d)}</a>`).join('')}</div>
@@ -1359,7 +1402,7 @@ function debrief(){const t=[];const L=S.log;
 function pickAds(){const gd=A().gd;const o=[LINKS.tg];o.push(['fail','impostor','critic'].includes(gd)?LINKS.books:LINKS.cons);o.push(S.sc.sh>=5||S.fails[gd]>=2?LINKS.help:o[1]===LINKS.books?LINKS.cons:LINKS.books);o.push(LINKS.sup);return [...new Set(o)];}
 
 SND.ui();
-window.__hp={get S(){return S},SND,shareCard,shareInfo,achGet,ACH,collGet,collStep,dailyToday,dailyStep,H,COMP,party,CARDS,cardInfo,restStep,rest2,PAR,PAR_SH,GPAR,GPAR_SH};
+window.__hp={get S(){return S},diaryGet,diaryLines,SND,shareCard,shareInfo,achGet,ACH,collGet,collStep,dailyToday,dailyStep,H,COMP,party,CARDS,cardInfo,restStep,rest2,PAR,PAR_SH,GPAR,GPAR_SH};
 /* вход с лендинга: play.html#go — сразу к выбору героя, #go=seeker-f — сразу за этого героя (к выбору ценностей), #go=seeker-f-sh — за его Тень, #go=shadow — выбор Тени, #continue — продолжить сохранённый путь */
 (function(){const h=location.hash;if(/^#(go|continue|daily|collection|quick)/.test(h))history.replaceState(null,'',location.pathname);
  if(h==='#continue'&&loadSave())return H.cont();
