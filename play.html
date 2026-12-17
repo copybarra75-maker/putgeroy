@@ -122,10 +122,12 @@ input[type=range]{width:100%;max-width:420px;accent-color:var(--hot)}
 @media(prefers-reduced-motion:reduce){.dcard.flip{animation:none}}
 .cbar{display:block;height:10px;border:2px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card);margin:4px 0 10px;max-width:420px}.cbar i{display:block;height:100%;background:var(--good)}
 .cards.coll{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.tc.lock,.pick.lock{opacity:.5;border-style:dashed;box-shadow:none}.pick.lock img{filter:brightness(0) opacity(.35)}.tag.lock{opacity:.5;border-style:dashed}.crow{margin:0 0 8px}.csheet{position:fixed;left:8px;right:8px;bottom:8px;max-height:60vh;overflow:auto;z-index:50;max-width:640px;margin:0 auto}.csheet .tech{margin:0}.csheet .cx{position:absolute;right:10px;top:8px;z-index:2;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:800 16px Rubik;width:34px;height:34px}.coll-teaser{margin-top:14px}.coll-teaser .tl{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:0 0 4px}.ctabs{grid-template-columns:repeat(5,1fr);max-width:none}@media(max-width:560px){.ctabs{grid-template-columns:1fr 1fr}}
-.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.ach{display:flex;gap:10px;align-items:center;border:3px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--card);box-shadow:3px 3px 0 var(--line);margin:6px 0}.ach .ai{font-size:30px;line-height:1;min-width:38px;text-align:center}.ach b{display:block}.ach small{display:block;font-size:13px;opacity:.85}.ach.lock{opacity:.5;border-style:dashed;box-shadow:none}.achnew{border-color:#d9a400;box-shadow:4px 4px 0 #d9a400}.achnew .ach{animation:dflip .9s ease-out both}
+.warn{background:#ffe9e0;border:2px solid #d2553f;border-radius:10px;padding:6px 10px;margin:8px 0}.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.ach{display:flex;gap:10px;align-items:center;border:3px solid var(--line);border-radius:14px;padding:8px 12px;background:var(--card);box-shadow:3px 3px 0 var(--line);margin:6px 0}.ach .ai{font-size:30px;line-height:1;min-width:38px;text-align:center}.ach b{display:block}.ach small{display:block;font-size:13px;opacity:.85}.ach.lock{opacity:.5;border-style:dashed;box-shadow:none}.achnew{border-color:#d9a400;box-shadow:4px 4px 0 #d9a400}.achnew .ach{animation:dflip .9s ease-out both}
 @media(max-width:560px){.ctabs{grid-template-columns:1fr 1fr}}
 .shimg{display:block;width:min(260px,70%);aspect-ratio:9/16;border:3px solid var(--line);border-radius:14px;box-shadow:4px 4px 0 var(--line);margin:6px 0 12px}
 #sndui{position:fixed;right:10px;bottom:10px;z-index:40;display:flex;gap:6px}#sndui button{width:42px;height:42px;border-radius:999px;border:2px solid var(--line);background:var(--card);box-shadow:2px 2px 0 var(--line);font-size:19px;line-height:1;cursor:pointer;padding:0}#sndui button.off{opacity:.45;text-decoration:line-through}
+@media(max-width:760px){.rollbar{position:sticky;bottom:0;z-index:3;background:var(--card);margin:8px -16px 0;padding:10px 16px;border-top:2px solid var(--line)}}
+@media(max-width:760px){#sndui{position:absolute;top:8px;bottom:auto;right:8px}#sndui button{width:32px;height:32px;font-size:15px}#sndui.inhud{position:static;order:2;gap:4px}.hud .comps{margin-left:auto}}
 #app.vin{animation:vin .28s ease-out}@keyframes vin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .scene.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97) both}@keyframes shake{10%,90%{transform:translate(-2px,0)}20%,80%{transform:translate(5px,2px)}30%,50%,70%{transform:translate(-9px,-2px) rotate(-.6deg)}40%,60%{transform:translate(9px,2px) rotate(.6deg)}}
 .scene.hitfx::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 70% 45%,rgba(255,240,170,.85),rgba(255,207,51,0) 60%);animation:hitfx .6s ease-out both;pointer-events:none}@keyframes hitfx{from{opacity:1}to{opacity:0}}
@@ -564,6 +566,7 @@ function party(){if(S.party)return S.party;let last=[];try{last=JSON.parse(local
   const w=ks.map(k=>(1+2*COMP[k].vals.filter(v=>(S.vals||[]).includes(v)).length)*(last.includes(k)?0.3:1));let x=Math.random()*w.reduce((a,b)=>a+b,0),i=0;while(i<ks.length-1&&(x-=w[i])>0)i++;p.push(ks[i])}
  S.party=p;try{localStorage.setItem('hero-path-party',JSON.stringify(p))}catch(e){}return p}
 const cOn=k=>S.comp[k]==='on';
+const CF=['beaver','elephant','bear','fox','dreamer','otter','panda'];const cg=(k,m,f)=>CF.includes(k)?f:m;
 const mentorN=()=>{const k=party().find(x=>COMP[x].role==='mentor');return k?COMP[k].n:'Наставник'};
 const ENDS={
  burn:{n:'Выгорание',t:'Ты шёл(шла) слишком быстро и без привалов. Где-то между главами силы просто кончились. Отдых — не награда за путь, а его часть.'},
@@ -649,12 +652,13 @@ const svName=sv=>{const a=ARCH.find(a=>a.k===sv.arch);return a[sv.mode==='shadow
 const fx2t=fx=>Object.entries(fx||{}).map(([k,v])=>(k==='own'?'Своё':scN(k))+' '+(v>0?'+':'−')+Math.abs(v)).join(', ');
 
 /* ================= ОТРИСОВКА ================= */
-function hud(on){const h=$('#hud');h.style.display=on?'block':'none';if(!on)return;
+function hud(on){const h=$('#hud');h.style.display=on?'block':'none';const su=document.getElementById('sndui');if(su&&su.parentNode!==document.body){su.classList.remove('inhud');document.body.appendChild(su)}if(!on)return;
  const cs=Object.keys(S.comp).filter(k=>S.comp[k]==='on');
  $('#hudin').innerHTML=`<img src="${por()}" alt=""><div class="who">${esc(nm())}${isSh()?' <small style="display:inline;color:var(--sh)">(Тень)</small>':''}<small>${S.quick?'Быстрая партия · Один Страж':`Глава ${S.ch}/${LAST} · ${esc(chName())}`}</small></div>
  <div class="bars">${SC.map(([k,n,c,a])=>`<div class="bar"><b><span><span class="lf">${scN(k)}</span><span class="la">${k==='sh'&&isSh()?'Бр':a}</span></span><span>${S.sc[k]}</span></b><i><span style="width:${S.sc[k]*10}%;background:${c}"></span></i></div>`).join('')}</div>
  ${cs.length?`<div class="comps">${cs.map(k=>`<img src="img/${COMP[k].img}.webp" alt="${esc(COMP[k].n)}" title="${esc(COMP[k].n)}">`).join('')}</div>`:''}
- ${S.quick?'':`<div class="chap">${Array.from({length:LAST},(_,i)=>i+1).map(i=>`<span class="${i<S.ch?'on':i===S.ch?'now':''}"></span>`).join('')}</div>`}`;}
+ ${S.quick?'':`<div class="chap">${Array.from({length:LAST},(_,i)=>i+1).map(i=>`<span class="${i<S.ch?'on':i===S.ch?'now':''}"></span>`).join('')}</div>`}`;
+ if(su&&matchMedia('(max-width:760px)').matches){su.classList.add('inhud');$('#hudin').appendChild(su)}}
 function chName(){const c=CH[S.ch];return c.map&&S.loc?LOCS[S.loc].n:c.n}
 function chBg(){const c=CH[S.ch];return 'img/'+(c.map?'l/'+S.loc:c.bg)+'.webp'}
 function scene(img,cap,l,r){return `<div class="scene"><img class="bgi" src="${img}" alt="${esc(cap||'')}">${cap?`<div class="cap">${esc(cap)}</div>`:''}${l?`<img class="por l" src="${l}" alt="">`:''}${r?`<img class="por r" src="${r}" alt="">`:''}</div>`}
@@ -912,7 +916,7 @@ function diaryLines(e){const E=isSh()?ENDS_SH[e]:ENDS[e];const L=[];const date=n
    else if(x.res==='trick')parts.push(`Трикстер показал короткую дорогу в обход Стража «${gn}», и я ею воспользовал${verb('ся','ась')}.`)}
   const notes=j.log.filter(t=>!/^(Пройден|Обход):|^Встреча обойдена/.test(t));
   L.push({c:`Глава ${j.ch}. ${j.n}${j.pl?' — '+j.pl:''}`,p:parts.join(' ')||'Глава без встреч со Стражем: дорога, люди, мысли.',n:notes});}
- const cs=Object.keys(S.comp);if(cs.length)L.push({c:'Кто шёл со мной',p:cs.map(k=>COMP[k].n+(S.comp[k]==='left'?' (ушёл, когда я не поддержал'+verb('','а')+')':S.comp[k]==='gone'?' (остался у моста)':'')).join(', ')+'.'});
+ const cs=Object.keys(S.comp);if(cs.length)L.push({c:'Кто шёл со мной',p:cs.map(k=>COMP[k].n+(S.comp[k]==='left'?' ('+cg(k,'ушёл','ушла')+', когда я не поддержал'+verb('','а')+')':S.comp[k]==='gone'?' ('+cg(k,'остался','осталась')+' у моста)':'')).join(', ')+'.'});
  if(S.forged.length||S.ins.length)L.push({c:'Что я в себе нашёл'.replace('нашёл',verb('нашёл','нашла')),p:[S.forged.length?'Переплавил'+verb('','а')+' слабости: '+S.forged.map(w=>WEAK[w].n+' → '+WEAK[w].f).join(', ')+'.':'',S.ins.length?'Инсайты: '+S.ins.map(k=>{const i=INSIGHTS.find(x=>x.k===k);return i?insN(i):'Я знаю, чего не хочу'}).join('; ')+'.':''].filter(Boolean).join(' ')});
  L.push({c:'Финал: '+E.n,p:gt(E.t)});
  const tips=debrief().map(t=>t.replace(/<[^>]+>/g,''));if(tips.length)L.push({c:'Разбор',n:tips});
@@ -1166,13 +1170,13 @@ function compJoin(k){return isSh()?COMP[k].js:COMP[k].j}
 function qStep(){/* доступный шаг квеста */const out=[];for(const v of S.vals){const i=S.q[v]||0;if(i<3&&S.ch>=QWIN[i])out.push([v,i])}return out}
 function dayStep(){if(dead())return;const acts=[];const full=S.acts>=3;
  acts.push(B('rest','Отдохнуть',cOn('bear')?'Энергия +3 (суп Медведицы)':'Энергия +2','alt',full));
- acts.push(B('train','Тренироваться',S.hand.length<HAND?'1 Э: новая карта техники':'1 Э: Смелость +1','alt',full||S.sc.en<1));
- for(const k in COMP)if(S.comp[k]==='on'&&!S._talked[k]){const b=S.beat[k]||0;acts.push(B('talk:'+k,'Поговорить: '+COMP[k].n,(b<3?'1 Э · история '+(b+1)+'/3 · ':'1 Э · ')+(COMP[k].tl||CROLE[COMP[k].role].tl),'alt',full||S.sc.en<1))}
- for(const k in S.need)if(S.need[k]===S.ch&&S.comp[k]==='on')acts.push(B('helpc:'+k,`Поддержать: ${COMP[k].n}`,'1 Э: '+COMP[k].hp,'',S.sc.en<1));
- if(!S._qdid)for(const [v,i] of qStep())acts.push(B('quest:'+v,`История «${v}» · ${i+1}/3`,'1 Э','',full||S.sc.en<1));
+ acts.push(B('train','Тренироваться',S.hand.length<HAND?'1 Э: новая карта техники':'1 Э: Смелость +1','alt',full||S.sc.en<2));
+ for(const k in COMP)if(S.comp[k]==='on'&&!S._talked[k]){const b=S.beat[k]||0;acts.push(B('talk:'+k,'Поговорить: '+COMP[k].n,(b<3?'1 Э · история '+(b+1)+'/3 · ':'1 Э · ')+(COMP[k].tl||CROLE[COMP[k].role].tl),'alt',full||S.sc.en<2))}
+ for(const k in S.need)if(S.need[k]===S.ch&&S.comp[k]==='on')acts.push(B('helpc:'+k,`Поддержать: ${COMP[k].n}`,'1 Э: '+COMP[k].hp,'',S.sc.en<2));
+ if(!S._qdid)for(const [v,i] of qStep())acts.push(B('quest:'+v,`История «${v}» · ${i+1}/3`,'1 Э','',full||S.sc.en<2));
  const cs=Object.keys(S.comp).filter(k=>S.comp[k]==='on');
  view(`${scene(chBg(),`Глава ${S.ch}. День`,por(),cs.length?`img/${COMP[cs[cs.length-1]].img}.webp`:null)}<div class="panel">${flush()}
- <p>${esc(S._ev||'')}</p><h3>Выбери, чем займёшься сегодня</h3>${S._newCard&&CARDS[S._newCard]?`<p><b>${isSh()?'Новый приём':'Новая техника'} в руке:</b></p>`+cardInfo(S._newCard):''}<p class="mut">Можно сделать до 3 дел (сделано: ${S.acts}). Энергия: ${S.sc.en}.</p>
+ <p>${esc(S._ev||'')}</p><h3>Выбери, чем займёшься сегодня</h3>${S._newCard&&CARDS[S._newCard]?`<p><b>${isSh()?'Новый приём':'Новая техника'} в руке:</b></p>`+cardInfo(S._newCard):''}<p class="mut">Можно сделать до 3 дел (сделано: ${S.acts}). Энергия: ${S.sc.en}.</p>${S.sc.en<=2?`<p class="warn"><b>Сил почти не осталось.</b> Дела стоят Энергию, а в бою она тоже понадобится. Сегодня лучше отдохнуть.</p>`:''}
  <div class="btns">${acts.join('')}</div><h3 class="mt">Дорога</h3>${roads()}</div>`);S._newCard=null;}
 function roads(){
  if(S.onFalse) return `<p>Ты всё ещё на блестящей дороге «${esc(S._fname)}». Что-то в ней не так.</p><div class="btns">${B('leave','Сойти с неё','1 Э: Ясность +2')}${B('stayfalse','Идти дальше','кажется, так быстрее','alt')}</div>`;
@@ -1190,7 +1194,7 @@ H.talk=k=>{S.acts++;S._talked[k]=1;add({en:-1});
  const b=S.beat[k]||0;if(b>=3){toast(COMP[k].n+': '+R(['«Идём, идём»','«Я рядом»','«Не отвлекайся»']));return dayStep()}
  const [t,ch]=COMP[k].beats[b];S.beat[k]=b+1;
  view(`${scene(chBg(),COMP[k].n,por(),`img/${COMP[k].img}.webp`)}<div class="panel">${flush()}<div class="say"><b>${esc(COMP[k].n)}:</b> ${esc(gt(t))}</div>
- <div class="btns">${ch.map((c,i)=>B(`beat:${k}:${i}`,esc(c[0]),fx2t(c[1]),'alt')).join('')}</div></div>`);};
+ <div class="btns">${ch.map((c,i)=>B(`beat:${k}:${i}`,esc(gt(c[0])),fx2t(c[1]),'alt')).join('')}</div></div>`);};
 H.beat=(k,i)=>{const c=COMP[k].beats[S.beat[k]-1][1][+i];add(c[1]);if(S.beat[k]===3&&k==='dreamer'&&+i===0)S.dreamerFree=true;dayStep();};
 H.helpc=k=>{add({en:-1});S.helped++;delete S.need[k];S.miss[k]=0;add({sup:1});toast(COMP[k].n+': «Спасибо. Я этого не забуду»');dayStep();};
 H.quest=v=>{S.acts++;S._qdid=true;add({en:-1});const i=S.q[v]||0;const [t,a,b]=QUESTS[v][i];
@@ -1198,21 +1202,25 @@ H.quest=v=>{S.acts++;S._qdid=true;add({en:-1});const i=S.q[v]||0;const [t,a,b]=Q
  <div class="btns">${B('qa:'+v+':a',esc(gt(a[0])),fx2t(a[1])+(fx2t(a[1])?', ':'')+'по ценности','alt')}${B('qa:'+v+':b',esc(gt(b[0])),fx2t(b[1])||'как обычно','alt')}</div></div>`);};
 H.qa=(v,w)=>{const i=S.q[v]||0;const c=QUESTS[v][i][w==='a'?1:2];add(c[1]);S.q[v]=i+1;if(w==='a'){S.qa[v]=(S.qa[v]||0)+1;add({own:1},false)}
  if(S.q[v]===3){if((S.qa[v]||0)>=2){S.qdone.push(v);add({own:1,sup:1});toast(`История «${v}» завершена по-своему`)}else toast(`История «${v}» закончилась. Как обычно`)}dayStep();};
-H.leave=()=>{add({en:-1,cl:2});S.onFalse=false;S.leftFalse=true;if(!S.ins.includes('nowant'))S.ins.push('nowant');toast('Инсайт: «Я знаю, чего не хочу»');dayStep();};
+H.leave=()=>{add(S.sc.en>1?{en:-1,cl:2}:{cl:2});S.onFalse=false;S.leftFalse=true;if(!S.ins.includes('nowant'))S.ins.push('nowant');toast('Инсайт: «Я знаю, чего не хочу»');dayStep();};
 H.stayfalse=()=>{add({own:-1});S.tookFalse++;S.onFalse=false;afterRoad();};
 H.road=w=>{
  if(w==='later'){add({en:1,br:-1});S.chLog.push('Зов отложен');}
  if(w==='sofa'){S.stay++;if(S.stay>=2){return ending('comfort')}add({en:2});toast('Диван: «Вот видишь, как хорошо»');return dayStep();}
  if(w==='false'){S.onFalse=true;S._fname=S._fake[0];S.tookFalse++;add({own:-1});S.chLog.push('Выбрана блестящая дорога');toast('Дорога действительно короче. Подозрительно');return afterRoad();}
- if(w==='go'){add({en:-1});if(hasFake()&&S.ch!==2)add({own:1});}
+ if(w==='go'){if(S.sc.en>1)add({en:-1});if(hasFake()&&S.ch!==2)add({own:1});}
  afterRoad();};
 function afterRoad(){
  for(const k in S.need)if(S.need[k]===S.ch&&S.comp[k]==='on'){S.miss[k]=(S.miss[k]||0)+1;delete S.need[k];add({sup:-1});
-  if(S.miss[k]>=(S.ins.includes('ask')?3:2)){S.comp[k]='left';toast(COMP[k].n+' ушёл(ла) своей дорогой. Молча');}else toast(COMP[k].n+' промолчал(а), но обиделся(лась)');}
+  if(S.miss[k]>=(S.ins.includes('ask')?3:2)){S.comp[k]='left';toast(COMP[k].n+cg(k,' ушёл',' ушла')+' своей дорогой. Молча');}else toast(COMP[k].n+cg(k,' промолчал, но обиделся',' промолчала, но обиделась'));}
  toastQ=toastQ.map(gt2);
  if(dead())return;gparStep();}
 function gt2(t){return t.replace('ушёл(ла)','ушёл').replace('промолчал(а)','промолчал').replace('обиделся(лась)','обиделся')}
-function dead(){if(S.sc.en<=0){ending('burn');return true}if(S.sc.br<=0){ending('comfort');return true}return false}
+function dead(){
+ if(S.sc.en<=0){if(!S.wind&&!S.quick){S.wind=1;S.sc.en=3;toast(gt('Силы кончились, и ты сел(а) прямо на дорогу. Спутники развели костёр и не дали уснуть на холоде. Второе дыхание: Энергия 3. Второй раз оно не придёт — отдыхай вовремя'));return false}ending('burn');return true}
+ if(S.sc.br<=0){if(!S.quick&&S.ch<=2){S.sc.br=2;toast(gt('Ты уже повернул(а) к дому, но Зов не отпускает: а вдруг получится? Смелость 2. Путь только начался, первые шаги даются тяжелее всего'));return false}
+  if(!S.grit&&!S.quick){S.grit=1;S.sc.br=2;toast(gt('Ты уже повернул(а) к дому, но что-то не отпускает: а вдруг получится? Смелость 2. Это последний шанс: ещё одно отступление, и путь закончится'));return false}ending('comfort');return true}
+ return false}
 
 /* ================= СОВЕТ И СТРАЖ ================= */
 function guardKey(){if(S.g4)return S.g4;const a=A();
@@ -1226,6 +1234,8 @@ function gImg(k){return k==='shadow'?spor():'img/'+GUARD[k].img+'.webp'}
 function diff(){const k=guardKey();let d=CH[S.ch].d;if(k==='shadow'&&S.sc.sh>=8)d++;return d}
 function resolve(){return CH[S.ch].R||2}
 function councilStep(){S.step='council';const k=guardKey();hud(true);
+ if(k==='shadow'&&!isSh()&&!S._shTip){S._shTip=1;if(!S.hand.includes('accept')&&!S.hand.includes('compassion')){if(S.hand.length>=HAND){const i=S.hand.findIndex(c=>!c.startsWith('sig_'));S.hand.splice(i<0?0:i,1)}S.hand.push('accept')}
+  toast('У входа в Пещеру кто-то оставил записку: «Тень не побеждают. Её принимают». В руке — «Принятие»: если ответить им или «Самосостраданием», встреча закончится иначе')}
  view(`${scene(chBg(),`Впереди: ${gName(k)}`,por(),k==='shadow'?spor():null)}<div class="panel">${flush()}
  <p>Перед встречей внутри собирается совет. Говорят все сразу, как обычно.</p>
  <div class="say"><b>Критик:</b> «Подготовься лучше, ты ещё не готов${g('','а')}».</div>
@@ -1268,6 +1278,7 @@ function chance(sel){const k=guardKey(),G=GUARD[k];const base=55+5*(S.sc.br-diff
 function guardStep(){S.step='guard';const k=guardKey(),G=GUARD[k];hud(true);
  const sel=S._sel;const c=chance(sel);const hint=(S.voice==='sage'||S._used.includes('observer'));const noCards=S.voice==='rebel';
  const maxR=resolve()+1;const phrase=k==='shadow'&&isSh()?gt(G.ph[Math.min(S._round-1,3)]):k==='shadow'?G.ph[Math.min(S._round-1,3)].replace('права',g('прав','права')).replace('хорошим',g('хорошим','хорошей')).replace('сдался',g('сдался','сдалась')):G.ph[Math.min(S._round-1,3)];
+ if(S.sc.en<=2&&S._lowE!==S.ch+'.'+S._round){S._lowE=S.ch+'.'+S._round;toast('Энергии мало: каждая карта стоит Энергию. Можно бросить без карты или выбрать карту за 0 Э')}
  view(`${scene(k==='shadow'?'img/bg/ch6.webp':gImg(k),gName(k),por(),k==='shadow'?spor():null)}<div class="panel">${flush()}
  <p>${S._round===1?esc(gt(G.look))+(k==='shadow'?' '+esc(shn())+': '+esc(isSh()?'тот, кем ты был'+g('','а')+' до брони.':A().shd+'.'):''):''}</p>
  ${S._round===1&&isSh()&&k!=='shadow'?`<div class="say"><b>${esc(GUARD[k].n)}</b> (узнаёт тебя): «О, ${g('старый друг','старая подруга')}! Сколько лет ты меня кормил${g('','а')}… А теперь, значит, против меня?»</div>`:''}
@@ -1279,7 +1290,7 @@ function guardStep(){S.step='guard';const k=guardKey(),G=GUARD[k];hud(true);
  <div class="btns jk">${B('joker:l','🃏 Светлый джокер',S._jk&&S._jk.l?'уже открыт в этой встрече':'случайная техника из колоды героя','alt',!!(S._jk&&S._jk.l))}${B('joker:d','🃏 Тёмный джокер',S._jk&&S._jk.d?'уже открыт в этой встрече':'случайный приём из колоды Тени, '+shT('Тень +1'),'alt',!!(S._jk&&S._jk.d))}</div>`}
  ${!noCards&&sel?cardInfo(sel):''}
  <p class="mt">Шанс в этом раунде:</p><div class="chance">${c.p}%</div><div class="meter"><span style="width:${c.p}%"></span></div><p class="mut" style="font-size:13px">${esc(c.parts.join(' · '))}</p>
- <div class="btns">${B('roll',sel?'Ответить: '+esc(CARDS[sel].n):'Просто шагнуть навстречу','',k==='shadow'?'sh':'red')}${S.ch===5&&S.trick&&!S._trickUsed&&S._round===1?B('trick','Короткая дорога Трикстера','пропустить встречу, но…','alt'):''}</div></div>`);}
+ <div class="btns rollbar">${B('roll',sel?'Ответить: '+esc(CARDS[sel].n):'Просто шагнуть навстречу','',k==='shadow'?'sh':'red')}${S.ch===5&&S.trick&&!S._trickUsed&&S._round===1?B('trick','Короткая дорога Трикстера','пропустить встречу, но…','alt'):''}</div></div>`);}
 /* описание техники выбранной карты в бою */
 const SCHOOL={
  'КПТ':'Когнитивно-поведенческая терапия: страх живёт в мыслях-прогнозах, а мысли можно проверять, как гипотезы, — на бумаге и на деле.',
@@ -1350,11 +1361,11 @@ H.night=()=>nightStep();
 function nightStep(){if(S.quick)return quickEnd();jrPush();S.step='night';const bad=S.sc.sh>=5;hud(true);if(moralStep())return;
  if(bad){S._dream=null;view(`${scene(chBg(),'Ночь',null,spor())}<div class="panel">${flush()}
  <p>${isSh()?`Снится сон без чудовищ: лабиринт, а в конце каждого коридора стоит ${esc(shn())} и протягивает тебе руку. Почему-то это страшнее любого кошмара.`:`Снится кошмар: лабиринт, а в конце каждого коридора стоит ${esc(shn())} и ждёт. Шаги всё ближе.`}</p>
- <div class="btns">${B('dream:look',isSh()?'Взять за руку':'Посмотреть в лицо',shT('Тень −1, Смелость +1'))}${B('dream:wake','Проснуться',S.ins.includes('feel')?'просто проснуться':'Энергия −1','alt')}</div></div>`);return}
+ <div class="btns">${B('dream:look',isSh()?'Взять за руку':'Посмотреть в лицо',shT('Тень −1, Смелость +1'))}${B('dream:wake','Проснуться',S.ins.includes('feel')||S.sc.en<=1?'просто проснуться':'Энергия −1','alt')}</div></div>`);return}
  const pool=DREAMS.map((d,i)=>i).filter(i=>!S.dreams.includes(i));const di=R(pool.length?pool:DREAMS.map((d,i)=>i));S.dreams.push(di);S._dream=di;const D=DREAMS[di];
  view(`${scene(chBg(),'Ночь')}<div class="panel">${flush()}<p class="mut">Спокойный сон: Энергия +1.</p><p>${esc(gt(D.t))}</p>
- <div class="btns">${B('dream:a',esc(D.a[0]),fx2t(D.a[1]),'alt')}${B('dream:b',esc(D.b[0]),fx2t(D.b[1])||'просто сон','alt')}</div></div>`);}
-H.dream=w=>{if(S._dream==null){if(w==='look')add({sh:-1,br:1});else if(!S.ins.includes('feel'))add({en:-1})}else{const D=DREAMS[S._dream];add(D[w][1]);add({en:1})}
+ <div class="btns">${B('dream:a',esc(gt(D.a[0])),fx2t(D.a[1]),'alt')}${B('dream:b',esc(gt(D.b[0])),fx2t(D.b[1])||'просто сон','alt')}</div></div>`);}
+H.dream=w=>{if(S._dream==null){if(w==='look')add({sh:-1,br:1});else if(!S.ins.includes('feel')&&S.sc.en>1)add({en:-1})}else{const D=DREAMS[S._dream];add(D[w][1]);add({en:1})}
  if(dead())return;restStep();};
 function restStep(){S.step='rest';S.rests++;hud(true);if(cOn('otter')&&S._otter!==S.ch){S._otter=S.ch;add({sh:-1});toast(shT('Выдра рассмешила тебя у костра: Тень −1'))}const opts=shuffle(INSIGHTS.filter(i=>!S.ins.includes(i.k))).slice(0,3);S._ins=opts;
  const k=guardKey();S._fg=S.passed[S.ch]?S.weak.filter(w=>WEAK[w].vs.includes(k)):[];
@@ -1389,7 +1400,8 @@ H.next=()=>{if(S.ch>=LAST)return finale();S.ch++;S.loc=CH[S.ch].map?null:S.loc;S
 function finale(){const own=S.own;let e;const helpedAll=S.helped>=2||S.qdone.includes('Польза людям')||S.qdone.includes('Забота');
  if(isSh()&&S.sc.sh>=8)e='tyrant';
  else if(S.reached&&own>=6&&S.sc.sup>=8&&S.sc.sh<=2&&helpedAll&&Object.values(S.comp).some(v=>v!=="left"))e='guide';
- else if(!isSh()&&S.acceptShadow&&S.sc.sh<=3&&!S.sold)e='shadow';
+ else if(!isSh()&&S.acceptShadow&&S.sc.sh<=4&&!S.sold)e='shadow';
+ else if(S.reached&&S.tookFalse>=2&&!S.leftFalse&&own<5)e='alien';
  else if(S.reached&&own>=3)e='own';
  else if(S.refined>0&&S.leftFalse&&S.sc.cl>=7)e='other';
  else if(S.reached&&own<=0)e='alien';
@@ -1401,22 +1413,22 @@ function ending(e){if(S.quick)return quickEnd();jrPush();const E=isSh()?ENDS_SH[
  try{localStorage.removeItem('hero-path-save')}catch(x){}
  const img=e==='shadow'&&!isSh()?spor():por();const bg=e==='comfort'?'bg/ch2':e==='burn'?'l/swamp':S.reached?'bg/ch7':'bg/ch8';
  S._end=e;const achs=achCheck();diaryStore(e);
- const tips=debrief();const fin=S.quick?null:advMake(true);const ads=pickAds().filter(L=>!fin||L.u!==fin.L.u);
+ const tips=debrief();const fin=S.quick?null:advMake(true);const isPsy=L=>L===LINKS.cons||L===LINKS.help;const ads=pickAds().filter(L=>!fin||(L.u!==fin.L.u&&!(isPsy(L)&&isPsy(fin.L)))).slice(0,2);
  const cs=Object.keys(S.comp);
  view(`${scene('img/'+bg+'.webp','Финал: '+E.n,img,e==='shadow'?(isSh()?spor():por()):null)}<div class="panel">
  <h2>${esc(E.n)}</h2><p>${esc(gt(E.t))}</p>
  <p class="mut">Глава ${S.ch} из ${LAST}. Цель была: «${esc(S.goal||'—')}». Ценности: ${S.vals.map(esc).join(', ')}. Своё/Чужое: ${S.own>0?'+':''}${S.own}.</p>
  ${S.locs.length?`<p>Маршрут: ${S.locs.map(k=>`<span class="tag">${esc(LOCS[k].n)}</span>`).join('')}</p>`:''}
- ${cs.length?`<p>Спутники: ${cs.map(k=>`<span class="tag ${S.comp[k]==='left'?'w':'s'}">${esc(COMP[k].n)}${S.comp[k]==='left'?' (ушёл)':S.comp[k]==='gone'?' (остался у моста)':''}</span>`).join('')}</p>`:''}
+ ${cs.length?`<p>Спутники: ${cs.map(k=>`<span class="tag ${S.comp[k]==='left'?'w':'s'}">${esc(COMP[k].n)}${S.comp[k]==='left'?' ('+cg(k,'ушёл','ушла')+')':S.comp[k]==='gone'?' ('+cg(k,'остался','осталась')+' у моста)':''}</span>`).join('')}</p>`:''}
  ${S.vals.length?`<p>Истории ценностей: ${S.vals.map(v=>`<span class="tag ${S.qdone.includes(v)?'s':''}">${esc(v)}: ${S.q[v]||0}/3${S.qdone.includes(v)?' по-своему':''}</span>`).join('')}</p>`:''}
  ${S.forged.length?`<p>Переплавлено: ${S.forged.map(w=>`<span class="tag s">${esc(WEAK[w].f)}</span>`).join('')}</p>`:''}
  ${S.ins.length?`<p>Инсайты: ${S.ins.map(k=>{const i=INSIGHTS.find(x=>x.k===k);return `<span class="tag">${esc(i?i.n:'Я знаю, чего не хочу')}</span>`}).join('')}</p>`:''}
  </div>
+ <div class="panel"><h2>Разбор полётов</h2>${tips.map(t=>`<p>• ${t}</p>`).join('')}</div>
+ ${fin?`<div class="panel">${fin.html.replace('class="mt"','')}</div>`:''}<div class="panel"><h2>Если откликнулось</h2>${ads.map(adA).join('')}</div>
  ${achNewBlock(achs)}
  <div class="panel"><h2>Дневник твоего пути</h2><p>Вся дорога по главам, как история от первого лица: кого ты встретил${g('','а')}, чем ответил${g('','а')} Стражам, кто шёл рядом и чем всё кончилось. Его можно сохранить и перечитать.</p><div class="btns">${B('diary:0','Открыть дневник')}</div></div>
  ${shareBlock()}
- <div class="panel"><h2>Разбор полётов</h2>${tips.map(t=>`<p>• ${t}</p>`).join('')}</div>
- ${fin?`<div class="panel">${fin.html.replace('class="mt"','')}</div>`:''}<div class="panel"><h2>Если откликнулось</h2>${ads.map(adA).join('')}</div>
  <div class="btns mt">${B('start','Пройти путь ещё раз')}${B('coll','Коллекция',S._collNew?'+'+S._collNew+' новых за этот путь':'','alt')}${B('home','На главную','','alt')}</div>`);SHARE=null;shareMake(e);SND.play('end');if(achs.length)setTimeout(()=>SND.play('ach'),900);}
 H.home=()=>title();
 function debrief(){const t=[];const L=S.log;
@@ -1428,7 +1440,7 @@ function debrief(){const t=[];const L=S.log;
  const crit=S.voices.filter(v=>v==='critic').length;if(crit>=3)t.push(`Критика ты слушал${g('','а')} ${crit} ${pl(crit)}. Он помогает подготовиться, но забирает энергию и ясность.`);
  if(S.tookFalse&&!S.leftFalse)t.push('Ты выбрал'+g('','а')+' блестящую дорогу и не сош'+g('ёл','ла')+' с неё. Чужие цели всегда выглядят короче.');
  if(S.leftFalse)t.push('Ты заметил'+g('','а')+', что дорога чужая, и сош'+g('ёл','ла')+' с неё. Это одно из самых трудных умений.');
- const left=Object.keys(S.comp).filter(k=>S.comp[k]==='left');if(left.length)t.push(`${left.map(k=>COMP[k].n).join(' и ')} ушли, потому что их не поддержали вовремя. Опора — это отношения в обе стороны.`);
+ const left=Object.keys(S.comp).filter(k=>S.comp[k]==='left');if(left.length)t.push(`${left.map(k=>COMP[k].n).join(' и ')} ${left.length>1?'ушли, потому что их':cg(left[0],'ушёл, потому что его','ушла, потому что её')} не поддержали вовремя. Опора — это отношения в обе стороны.`);
  if(S.sc.en<=3)t.push('Энергии к концу почти не осталось. Привалы и отдых — не слабость, а часть маршрута.');
  const worst=Object.entries(S.fails).sort((a,b)=>b[1]-a[1])[0];if(worst)t.push(`Больше всего мешал «${esc(gName(worst[0]))}» (провалов: ${worst[1]}). Лучшие техники против него: ${GUARD[worst[0]].best.slice(0,4).map(c=>esc(CARDS[c].n)).join(', ')}.`);
  {const sk='sig_'+S.arch;if(!isSh()&&S.hand.includes(sk)&&!S.use[sk])t.push(`Дар архетипа «${esc(CARDS[sk].n)}» весь путь пролежал в кармане. Свои сильные стороны легко забыть: кажется, что «это же просто я».`);
@@ -1452,7 +1464,7 @@ function advMake(final){const on=Object.keys(S.comp).filter(cOn);if(!on.length)r
 function advRest(){if(S.advAt&&S.advAt.ch===S.ch)return S.advAt.html;const n=(S.adv||[]).length;if(S.adv2===undefined)S.adv2=Math.random()<.6;
  const due=(n===0&&S.ch>=4)||(n===1&&S.adv2&&S.ch>=9&&S.ch-(S.advCh||0)>=3);if(!due)return '';const a=advMake();if(!a)return '';
  S.advCh=S.ch;S.advAt={ch:S.ch,html:a.html};goal('companion_tip',{t:a.t});return a.html}
-function pickAds(){const gd=A().gd,wg=worstGuard();const o=[bookFor(wg),LINKS.tg];o.push(S.sc.sh>=5||S.fails[gd]>=2?LINKS.help:LINKS.cons);o.push(LINKS.sup);return [...new Set(o)];}
+function pickAds(){const gd=A().gd,wg=worstGuard();const o=[bookFor(wg)];o.push(S.sc.sh>=5||S.fails[gd]>=2?LINKS.help:LINKS.cons);o.push(LINKS.tg,LINKS.sup);return [...new Set(o)];}
 
 SND.ui();
 window.__hp={get S(){return S},advMake,advRest,BOOKS,worstGuard,bookFor,pickAds,diaryGet,diaryLines,SND,shareCard,shareInfo,achGet,ACH,collGet,collStep,dailyToday,dailyStep,H,COMP,party,CARDS,cardInfo,restStep,rest2,PAR,PAR_SH,GPAR,GPAR_SH};
